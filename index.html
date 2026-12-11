@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html data-page-node-id="07aGmlkvwdFYwNywAoINaM" data-sp-mode="scroll" lang="zh-CN">
+<head data-page-node-id="mT0vvg2eBubvtOwXqWVmyD">
+<meta data-page-node-id="gs9qhqDGiDUPLSmfE2apHQ" charset="UTF-8">
+<meta data-page-node-id="KiP6Iocg06ErEnv01FgR8g" content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+<meta data-page-node-id="Xwwv5EximTI8nwN29nYPpd" content="#FDF3EE" name="theme-color">
+<title data-page-node-id="teShopnJlN4yohyoAOfcFG" data-pnid-children="7DUHoRslbYIpyUx6worD0R">安神颈枕 · 香氛密钥</title>
+<style data-page-node-id="NZPfXYbu7aJaM8SpJHuEhZ" data-pnid-children="gWEWrpJxIytSPIbSgBprNx">
+:root{
+  --bg:#FDF3EE;
+  --bg2:#F6E6E7;
+  --panel:#FFFAF7;
+  --panel-soft:#FDF2EE;
+  --accent:#C97F8E;
+  --accent2:#E4B483;
+  --accent3:#93A48E;
+  --night:#B9A7C9;
+  --text:#5A454A;
+  --muted:#9C858B;
+  --line:#F1DFDD;
+  --shadow:0 16px 42px rgba(178,126,132,.14);
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;font-family:var(--sans);color:var(--text);
+  background:
+    radial-gradient(760px 520px at 8% -6%,rgba(255,232,224,.95),transparent 70%),
+    radial-gradient(680px 560px at 96% 10%,rgba(238,222,240,.85),transparent 72%),
+    radial-gradient(800px 680px at 50% 110%,rgba(238,222,226,.7),transparent 72%),
+    linear-gradient(170deg,var(--bg) 0%,var(--bg2) 100%);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{max-width:100%;height:auto}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.glow{position:fixed;pointer-events:none;border-radius:50%}
+.glow.a{width:300px;height:300px;left:-140px;top:22%;background:radial-gradient(circle,rgba(255,226,210,.6),transparent 70%);animation:breathe 9s ease-in-out infinite}
+.glow.b{width:260px;height:260px;right:-120px;top:58%;background:radial-gradient(circle,rgba(226,210,238,.55),transparent 70%);animation:breathe 11s ease-in-out infinite reverse}
+@keyframes breathe{50%{transform:scale(1.18);opacity:.6}}
+.wrap{position:relative;max-width:720px;margin:0 auto;padding:18px 18px calc(40px + env(safe-area-inset-bottom))}
+
+/* 第一行：logo / 居中标题 / 唱片音乐 */
+.topbar{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;padding:4px 2px 12px}
+.logo{width:42px;height:42px;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:#FFFDFB;border:1px solid var(--line);box-shadow:0 6px 16px rgba(201,127,142,.2)}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-sub{grid-column:1 / -1;text-align:center;font-size:10px;letter-spacing:.3em;color:var(--muted);margin-top:-4px}
+.top-title{font-family:var(--serif);font-weight:600;font-size:clamp(19px,5.2vw,26px);letter-spacing:.14em;text-align:center;margin:0;color:#6B4E57;white-space:nowrap}
+.music-wrap{justify-self:end;position:relative;width:52px;height:52px}
+.disc-btn{position:relative;display:block;width:46px;height:46px;border-radius:50%;
+  box-shadow:0 6px 16px rgba(90,69,74,.3)}
+.disc{position:absolute;inset:0;border-radius:50%;
+  background:repeating-radial-gradient(circle at center,#4C3D42 0 2.5px,#5D4A50 2.5px 3.6px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.disc::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19px;height:19px;border-radius:50%;background:linear-gradient(140deg,#EBB9A2,#D98FA0)}
+.disc::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4px;height:4px;border-radius:50%;background:#FFF7F1}
+.disc-btn.on .disc{animation:spin 5s linear infinite}
+.disc-btn.paused .disc{filter:saturate(.65)}
+.pp-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,246,.94);box-shadow:0 2px 8px rgba(90,60,60,.25);z-index:2;pointer-events:none}
+.pp-icon::before{content:"";display:block;width:0;height:0;border-left:7px solid #7A5D62;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.pp-icon.pause::before{width:2.5px;height:10px;border:0;margin:0;background:#7A5D62;box-shadow:4px 0 0 #7A5D62;transform:translateX(-2px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notes{position:absolute;inset:0;pointer-events:none}
+.notes i{position:absolute;font-style:normal;font-size:14px;color:#C98094;opacity:.25;transition:opacity .4s ease}
+.notes i:nth-child(1){right:-8px;top:-10px}
+.notes i:nth-child(2){right:-14px;top:6px;font-size:12px}
+.notes i:nth-child(3){right:-4px;top:-20px;font-size:11px}
+.music-wrap.on .notes i{opacity:1;animation:noteUp 1.15s ease-in-out infinite}
+.music-wrap.on .notes i:nth-child(2){animation-delay:.28s}
+.music-wrap.on .notes i:nth-child(3){animation-delay:.56s}
+@keyframes noteUp{0%,100%{transform:translateY(3px) rotate(-8deg)}50%{transform:translateY(-7px) rotate(10deg)}}
+
+/* 产品切换 */
+.switch{display:flex;justify-content:center;gap:8px;margin:2px 0 16px}
+.switch button{min-height:38px;padding:8px 18px;border-radius:99px;font-size:13px;letter-spacing:.08em;color:var(--muted);background:rgba(255,250,247,.72);border:1px solid var(--line)}
+.switch button.is-active{color:#FFF8F4;background:linear-gradient(135deg,#D594A1,#C4778B);border-color:transparent;box-shadow:0 6px 16px rgba(201,127,142,.25)}
+
+.card{background:var(--panel);border:1px solid rgba(241,223,221,.9);border-radius:24px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.eyebrow{font-size:10.5px;letter-spacing:.22em;color:var(--accent);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent)}
+
+/* 第二行：轮播 */
+.carousel-card{padding:12px}
+.carousel{position:relative;border-radius:17px;overflow:hidden;aspect-ratio:4/3;background:#F7E9E2;touch-action:pan-y}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .9s ease,transform 6s ease;pointer-events:none}
+.slide.is-active{opacity:1;transform:scale(1);pointer-events:auto}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.slide.fit{display:grid;place-items:center;background:linear-gradient(150deg,#FCF2EC,#F6E8EC)}
+.slide.fit img{object-fit:contain;padding:12px}
+.slide.fit.stamp img{width:auto;height:88%;padding:0}
+.shade{position:absolute;inset:auto 0 0 0;height:32%;background:linear-gradient(to top,rgba(88,62,66,.36),transparent);pointer-events:none}
+.caption{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 16px;color:#FFF8F2;pointer-events:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.caption .ct{font-family:var(--serif);font-size:16px;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.caption .cn{font-size:11px;opacity:.85;letter-spacing:.1em;white-space:nowrap}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,250,246,.85);color:#7A5D62;font-size:25px;line-height:1;box-shadow:0 4px 14px rgba(90,60,60,.16);z-index:3}
+.nav:active{transform:translateY(-50%) scale(.92)}
+.nav.prev{left:8px}.nav.next{right:8px}
+.dots{position:absolute;bottom:50px;left:0;right:0;display:flex;justify-content:center;gap:2px;z-index:3}
+.dots button{width:36px;height:36px;display:grid;place-items:center}
+.dots i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,248,242,.6);transition:all .35s ease}
+.dots button.is-active i{width:20px;background:#FFF8F2}
+
+/* 第三行：固定高度滚动介绍 */
+.scroll-box{height:clamp(220px,36vh,290px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 10px 8px 2px;scrollbar-width:thin;scrollbar-color:#E7C6C9 transparent}
+.scroll-box::-webkit-scrollbar{width:5px}
+.scroll-box::-webkit-scrollbar-thumb{background:#E7C6C9;border-radius:99px}
+.scroll-box::-webkit-scrollbar-track{background:transparent}
+.intro-title{font-family:var(--serif);font-size:clamp(18px,4.6vw,23px);font-weight:600;line-height:1.5;color:#6B4E57;margin:0 0 10px;letter-spacing:.03em}
+.slogan{font-family:var(--serif);font-size:15px;letter-spacing:.09em;color:var(--accent);background:var(--panel-soft);border-left:3px solid var(--accent2);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 0 16px;line-height:1.7}
+h3{font-family:var(--serif);font-size:15px;font-weight:600;color:#7C5A60;margin:18px 0 8px;letter-spacing:.06em}
+p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
+.recipe{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 2px}
+.recipe span{font-size:12px;color:#8A6560;background:#FCF0E9;border:1px solid #F1DFD4;border-radius:99px;padding:6px 12px;letter-spacing:.03em}
+.talk{background:linear-gradient(135deg,rgba(247,232,238,.9),rgba(253,244,236,.7));border-radius:14px;padding:12px 14px;font-family:var(--serif);font-size:14px;line-height:1.9;color:#7A5A66}
+.scroll-hint{text-align:center;font-size:11px;letter-spacing:.14em;color:var(--muted);margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* 第四行：科普 */
+.science-card{background:linear-gradient(160deg,#FFFBF8 0%,#FBF1F0 100%)}
+.sci-title{font-family:var(--serif);font-size:clamp(18px,4.4vw,22px);color:#6B4E57;margin:0 0 8px;letter-spacing:.05em}
+.sci-lead{font-size:13.5px;line-height:1.85;color:#7C656A;margin:0 0 14px}
+.sci-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sci-item{background:rgba(255,252,249,.85);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.sci-item .ic{font-family:var(--serif);font-size:19px;color:var(--accent2);line-height:1}
+.sci-item .t{font-family:var(--serif);font-size:13px;color:#75565E;margin:7px 0 3px}
+.sci-item .d{font-size:11px;color:var(--muted);line-height:1.55}
+.sci-note{font-size:11px;color:#AC959A;margin:12px 0 0;line-height:1.7}
+
+/* 第五行：开始使用 · 两个月 */
+.timer-card{background:linear-gradient(165deg,#FFFDFB 0%,#FCF0EF 100%)}
+.primary{display:block;width:100%;max-width:330px;margin:16px auto 0;padding:15px 22px;border-radius:99px;background:linear-gradient(135deg,#D794A2,#C27489);color:#FFF9F5;font-size:15px;letter-spacing:.18em;font-family:var(--serif);box-shadow:0 12px 24px rgba(201,127,142,.28)}
+.primary:active{transform:scale(.97)}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin:12px 0 0}
+.countdown{text-align:center;padding:6px 0 0}
+.cl{font-family:var(--serif);font-size:13.5px;letter-spacing:.06em;color:#7C656A;line-height:1.9;margin:0}
+.cd-value{display:block;font-family:var(--serif);font-size:clamp(22px,6vw,30px);font-weight:600;color:var(--accent);margin:4px 0 2px;letter-spacing:.02em}
+.progress{height:8px;border-radius:99px;background:#F2DFDE;overflow:hidden;margin:16px auto 0;max-width:400px}
+.progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#E7BB94,#CC8294);transition:width 1s linear}
+.meta{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--muted);margin:12px 0 0}
+.meta b{font-weight:500;color:#7A6066}
+.expired{font-family:var(--serif);font-size:17px;color:var(--accent3);margin:12px 0 0}
+.ghost{display:block;margin:16px auto 0;padding:10px 20px;min-height:44px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.65)}
+.ghost:active{transform:scale(.97)}
+
+/* 第六行：文化支持 */
+.support{text-align:center;padding:14px 12px 6px}
+.support .eyebrow{justify-content:center}
+.support .eyebrow::after{display:none}
+.support .org{font-family:var(--serif);font-size:clamp(17px,4.6vw,21px);letter-spacing:.16em;color:#7A5A62;margin:4px 0 8px}
+.support .foot{font-size:11px;letter-spacing:.14em;color:#B09BA0;line-height:1.9}
+
+/* 反馈 */
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(96,72,78,.94);color:#FFF8F3;font-size:13px;padding:11px 20px;border-radius:99px;opacity:0;transition:all .35s ease;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.bubble{position:fixed;right:18px;top:76px;background:rgba(96,72,78,.92);color:#FFF8F3;font-size:12px;padding:9px 14px;border-radius:99px;z-index:30;opacity:0;transform:translateY(-8px);transition:all .4s ease;pointer-events:none;white-space:nowrap}
+.bubble.show{opacity:1;transform:translateY(0)}
+.ip-float{position:fixed;top:61.8vh;right:6.2vw;z-index:26;display:flex;flex-direction:row;align-items:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .32s cubic-bezier(.22,.9,.3,1),top .32s cubic-bezier(.22,.9,.3,1)}
+.ip-float.dragging{transition:none;cursor:grabbing}
+.ip-float.dragging .ip-btn{animation:none}
+.ip-float.dock-left{flex-direction:row-reverse}
+.ip-tip{position:relative;width:158px;padding:13px 10px;border-radius:22px;background:rgba(255,253,251,.9);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 28px rgba(90,60,60,.18);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.5;transition:opacity 2s ease;-webkit-transition:opacity 2s ease}
+.ip-float.pressed .ip-tip{opacity:1;transition:opacity .15s ease;-webkit-transition:opacity .15s ease}
+.ip-tip::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);border-left:7px solid rgba(255,253,251,.9);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.ip-float.dock-left .ip-tip::after{left:-6px;right:auto;border-left:none;border-right:7px solid rgba(255,253,251,.9)}
+.ip-label{display:block;font-family:var(--serif);font-size:13px;letter-spacing:.12em;color:#B07A6B;line-height:1.5}
+.ip-time{display:block;font-family:var(--serif);font-size:clamp(23px,5.6vw,29px);font-weight:600;letter-spacing:.01em;color:#6B3F52;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ip-state{display:block;font-family:var(--serif);font-size:14px;letter-spacing:.12em;color:#6B3F52;line-height:1.5}
+.ip-btn{width:74px;height:74px;padding:5px;border-radius:50%;display:grid;place-items:center;background:#FFFDFB;border:2px solid rgba(255,255,255,.92);box-shadow:0 10px 26px rgba(90,60,60,.26);animation:ipBob 3.2s ease-in-out infinite}
+.ip-btn img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
+@keyframes ipBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ipTipPulse{0%,100%{opacity:1}50%{opacity:.72}}
+@media (max-width:640px){
+  .wrap{padding:14px 14px calc(36px + env(safe-area-inset-bottom))}
+  .card{padding:14px;border-radius:21px}
+  .card::after{border-radius:21px}
+  .carousel-card{padding:10px}
+  .sci-grid{grid-template-columns:1fr}
+  .sci-item{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 14px}
+  .sci-item .ic{flex:none;width:22px}
+  .sci-item > div{flex:1}
+  .sci-item .t{margin:0}
+  .sci-item .d{margin-left:auto;text-align:right;max-width:55%}
+  .bubble{right:14px;top:72px}
+  .ip-float{gap:8px}
+  .ip-tip{width:140px;padding:11px 8px;border-radius:18px}
+  .ip-label{font-size:12px}
+  .ip-time{font-size:22px}
+  .ip-state{font-size:13px}
+  .ip-btn{width:64px;height:64px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body data-page-node-id="IAwOyz7cHmy7HLEdlGI278">
+<audio data-page-node-id="DaifWSau8mWBBcMKyGeMGR" autoplay hidden id="bgmAudio" loop playsinline preload="auto" src="https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3"></audio>
+<div data-page-node-id="KMupBRFoioSrd1HzfCyjla" aria-hidden="true" class="glow a"></div>
+<div data-page-node-id="GUJ0ESemJzIvYmzIVLAr5P" aria-hidden="true" class="glow b"></div>
+
+<main data-page-node-id="6oUu6hUHZWgJjPdlXvWQ7T" class="wrap">
+  <!--pnid:6MbdgVAPP0iWnOuDxtFgKJ--><!-- 第一行 -->
+  <header data-page-node-id="Tn8dgwdxYWWB7j1ETR5hZ8" class="topbar">
+    <div data-page-node-id="5EaFjhlOvozPOFSKXVX9mO" class="logo"><img data-page-node-id="DJW9rmMC9403sDbVriSVbr" alt="光雾杏林品牌标识" height="968" src="https://workbuddy-space-static.codebuddy.work/image/zLxT4LddMLNQP4eQmUf34h.jpg" width="900"></div>
+    <h1 data-page-node-id="sGQgtnnZVNqXjsNJkQ30Ql" class="top-title"><span data-page-node-id="azJyD5ndY4xXYRXYtAiYp7" id="topTitle"><!--pnid:6iOsVjaWv7qpdC95lQpPmq-->安神颈枕</span></h1>
+    <div data-page-node-id="qmoursglinYkrMRs4TjvQv" class="music-wrap" id="musicWrap">
+      <button data-page-node-id="kL6HOs0ofDIw7DaUTimfS2" aria-label="播放背景音乐" class="disc-btn paused" id="discBtn" title="播放背景音乐"><span data-page-node-id="FC2PFms2eCF1MDzmpzRSht" class="disc"></span><span data-page-node-id="Vta2mkuZvvwnw73SckOCXU" aria-hidden="true" class="pp-icon" id="ppIcon"></span></button>
+      <span data-page-node-id="zOqrjaIOY1uuZ6VjIQwExl" aria-hidden="true" class="notes"><i data-page-node-id="XxrKN2zeKiJUIZdyinZ59N"><!--pnid:0Vk8WPW0Ry8f0Qd1WZpEb2-->♪</i><i data-page-node-id="qIBkDmx8VFM3LCSgS8BXtN"><!--pnid:2fMBzd4FWC8y97TZH5NUd4-->♫</i><i data-page-node-id="zoStCvHC1tAEempovEPygE"><!--pnid:HrZhw8Rplu2B5epMfTS1vh-->♪</i></span>
+    </div>
+    <div data-page-node-id="fI22PYmLqcGbhcqZO4rvxM" class="logo-sub"><!--pnid:IoGPKfJ3bCD1cYG59sFx6k-->NFC 感应 · 香氛密钥</div>
+  </header>
+
+  <div data-page-node-id="djd74dxnm1RwqdKzvwkwk3" class="switch" id="switcher">
+    <button data-page-node-id="R6nAkCIRP759DsVcSaMIP9" class="is-active" data-p="1"><!--pnid:l8G0EZacfjeVuonKLSlyXd-->安神颈枕</button>
+    <button data-page-node-id="EKwEM9gwKn4YsZvkmfuYg1" data-p="2"><!--pnid:Uz4yQGW4yQw3UyTqiLD0IR-->舒缓镇痛腰枕</button>
+  </div>
+
+  <!--pnid:kBVH2osVlNf4fuFOXQogJP--><!-- 第二行：轮播图 -->
+  <section data-page-node-id="YL7gl3oFjFzlhvr4YDPP0T" aria-label="产品图片轮播" class="card carousel-card">
+    <div data-page-node-id="1Yq52MFx77CYCBN7CXR2Lt" class="carousel" id="carousel">
+      <div data-page-node-id="ncu3q9IsWi2mhU4wjwKupP" class="slides" id="slides">
+        <figure data-page-node-id="mU7qjGxIeOQKxfxaWlyZan" class="slide fit is-active"><img data-page-node-id="ggUwq8WtZaaVTf5OqKPTTu" alt="安神颈枕产品实拍" fetchpriority="high" height="675" src="https://workbuddy-space-static.codebuddy.work/image/jO61vhL19iZzoRH7Yuqzjs.jpg" width="1200"></figure>
+        <figure data-page-node-id="wdexG5FGZM9gDcYu3uEfwy" class="slide fit"><img data-page-node-id="0iyHVvhOH3vxmsvmWUzWYM" alt="舒缓镇痛腰枕产品实拍" decoding="async" height="675" loading="lazy" src="https://workbuddy-space-static.codebuddy.work/image/7NyIriPBIzCBumVVtQkAN5.jpg" width="1200"></figure>
+      </div>
+      <div data-page-node-id="IlhhjKO11iSXEBQigyeUd2" class="shade"></div>
+      <button data-page-node-id="ciFqpb9p9gKoYMWM0ijYHg" aria-label="上一张" class="nav prev" id="prevBtn"><!--pnid:b8WfyVfUSMjJv7K3zjHGEq-->‹</button>
+      <button data-page-node-id="SUWNEqSjGz3TXRMLYxVWcM" aria-label="下一张" class="nav next" id="nextBtn"><!--pnid:ALCgcUaMB4qQ7qC02dEXca-->›</button>
+      <div data-page-node-id="7eCcdL86Lfs0GiWhR1wXrE" class="dots" id="dots">
+        <button data-page-node-id="jx5ePrXeEt722Z7gFsAL0M" aria-label="第 1 张" class="is-active"><i data-page-node-id="NnZDq2MjjyQaF7dBsesnhL"></i></button>
+        <button data-page-node-id="gjGJSlFAbQY3Q6pxA2Edd2" aria-label="第 2 张"><i data-page-node-id="A8Xq7rwDEVBdteAhm6Vcpq"></i></button>
+      </div>
+      <div data-page-node-id="uG8TUq58lT2yXoeG6m0X9I" class="caption"><span data-page-node-id="xGtPXZD0eRmqBrtOtGiW0u" class="ct" id="capTitle"><!--pnid:zM8HqBvBjJMBEgShEfzRp5-->安神颈枕 · 秦巴一夜</span><span data-page-node-id="G6zVnvYuKLzA1X2WIHB9tc" class="cn" id="capNum"><!--pnid:KEVvXGAPJV7bDqJ9QU1SyU-->01 / 02</span></div>
+    </div>
+  </section>
+
+  <!--pnid:rbEHVIzdEKyyOLd2SDmAjA--><!-- 第五行：开始使用 · 两个月 -->
+  <section data-page-node-id="EXjjqU6givZjMaOhep5pBp" aria-label="开始使用" class="card timer-card">
+    <div data-page-node-id="i9qaK2O8Roz9HsCWwJ0RIQ" class="eyebrow"><!--pnid:34kHO3ST49eVVxaGOXHDRY-->开始使用</div>
+    <p data-page-node-id="BTNtxkanqqffWKpy9joutb" class="sci-lead" style="margin-bottom:0"><!--pnid:eGAmiXS1hkgOrXn9XkJEPF-->轻触按钮记下这一刻，接下来两个月，让药香与音乐陪你慢慢入眠。</p>
+    <div data-page-node-id="Q8ol1hJeVRyWYJW8Jr0hQv" id="idleState">
+      <button data-page-node-id="OgZvJbbIlBfKk6KhIgGxxO" class="primary" id="startBtn"><!--pnid:OHvij8X9RQH4tfYksP9RGq-->开 始 使 用</button>
+      <p data-page-node-id="cfjTAbQnFjN4I9Le1SmTGa" class="hint"><!--pnid:yG6VzeeNNA8ZTiQPjGBa7Y-->最佳使用时长两个月 · 仅可开始一次</p>
+    </div>
+    <div data-page-node-id="RZR8palFCjV3tnXNchZlTB" hidden id="activeState">
+      <div data-page-node-id="geZdd3QiQa9Ak5vY4CeI1Q" class="countdown">
+        <p data-page-node-id="UFT26HKzlH3kjcmbB6LGpw" class="cl"><!--pnid:DAQJsxIZRQpv7SKdVP1dIx-->剩余最佳使用时间：<span data-page-node-id="ESOOAozmpHsnSuDAgbp3VF" class="cd-value" id="cdValue"><!--pnid:fvcTXEOxLnerJNHYdYTElF-->—</span></p>
+        <div data-page-node-id="FbfWbM9e4Le6MXGCzBITlT" class="progress"><i data-page-node-id="hMJ278OZxpNBeHBwNx2KzN" id="bar"></i></div>
+        <div data-page-node-id="jMGKhVD7H0MF5jyu9dzkaf" class="meta"><span data-page-node-id="gPdCDSmLXr0G5P5c8XGJHq"><!--pnid:JPU03T5yn4GWWuntSbXLDN-->开始使用：<b data-page-node-id="VX0VytYHaY0jiOFijo5fjm" id="startAt"><!--pnid:Na4EiDJO7WEZuu7EjK4Zj7-->—</b></span><span data-page-node-id="phg3EjLy2hzPifqHcqv19M"><!--pnid:NKDB0scxrYsF0YIk4Rar8O-->预计结束：<b data-page-node-id="yl8AcVAGwLcC1PIYuSRoXT" id="endAt"><!--pnid:x3dQ5GqcgN3xJOWvco67uv-->—</b></span></div>
+      </div>
+      <div data-page-node-id="CfHlN3vqiUUC40jiATbPbT" hidden id="expiredBox"><p data-page-node-id="u3iFvdWflHu1ANSwyuXiC7" class="expired"><!--pnid:fyYHlh1eMnhkzWvHCVWNJe-->这两个月已圆满，愿你睡得安稳。</p></div>
+    </div>
+  </section>
+
+  <!--pnid:iEogEiQIBFvIP1qa3QPZZB--><!-- 第三行：固定高度滚动介绍 -->
+  <section data-page-node-id="2MJzMIjIBrUWjzNoDxISIC" aria-label="产品详细介绍" class="card">
+    <div data-page-node-id="MskxehncGJZkfMQMRej9HS" class="eyebrow"><!--pnid:FtwDbH1gsrwbi0Cy5Pccy5-->方源与创意</div>
+    <div data-page-node-id="5yCx1XekjsLkvm5tAP9tnk" class="scroll-box" id="introScroll">
+      <div data-page-node-id="fObO94wFjZyNmm7qQN719c" class="p-body" data-p="1">
+        <h2 data-page-node-id="0iDybokMiQ6AMYjHFhFrRs" class="intro-title"><!--pnid:legnZoNTNS9sYagA3AEMxI-->安神颈枕｜中国首个载入香氛密钥的交互式安神颈枕</h2>
+        <p data-page-node-id="0zrliZiS8U33OxVUPd5RiB" class="slogan"><!--pnid:VaDYYTxBqftSZESoFfEype-->一枕秦巴药香，一夜安稳好眠。</p>
+        <h3 data-page-node-id="n5slzZiBpkEIDdvXlUgmga"><!--pnid:44QmHkwguDe5Myydl7DTIo-->药包配方</h3>
+        <div data-page-node-id="NHIBXkAK1BUpZtMAj2aqPX" class="recipe"><span data-page-node-id="4F3vcjuFiRCYZaT6Hyfidj"><!--pnid:c3A9HHvttjzbZrbLZEF21C-->决明子 300g</span><span data-page-node-id="5Piy2QkL0Ae73Zj4d7hZcL"><!--pnid:rQ7PqCFtHUaN7HeGXhfGYk-->杜仲叶 60g</span><span data-page-node-id="BBErW3RigiluG7qjRqoeCO"><!--pnid:MPnbKj83vlveFsSjK7IkTE-->艾叶 300g</span><span data-page-node-id="RWC9HB9dEoowz0YQ07T62Y"><!--pnid:j6Gr8bguoj6ZUeQlpQbZM2-->南江金银花 30g</span><span data-page-node-id="t12id0iLmCHaGDWrNiipz3"><!--pnid:kEkMes90OCr8zpqDgUg86g-->菊花 30g</span><span data-page-node-id="DAKFqKJxmMbFoHX7DStJ9q"><!--pnid:qbq6IrX0SPBYfVC3vjoBrF-->白芷 20g</span><span data-page-node-id="EF5ffx2oVVPyaGIRgurkkJ"><!--pnid:orENtISNSMuOK5b9OtV7PE-->合欢花 15g</span></div>
+        <h3 data-page-node-id="oC1AxBq0GCXa5f6dtADI64"><!--pnid:wDMMJVHdLWV4ciWH0YWdNq-->创意说明</h3>
+        <p data-page-node-id="ItyBtL82SaYHFDwnupcIeA"><!--pnid:HNtzM12ddsbGuFn1tQoWVG-->枕芯里藏着秦巴的一夜：决明子与艾叶各 300 克，一凉一温，相反相成——这是老辈人「凉枕清头、温香安神」的经验；杜仲叶托住颈项，是南江道地药材对劳损的关照；川银花、菊花清芳上行，白芷开窍，合欢花安神解郁，为整方收尾。</p>
+        <p data-page-node-id="M2gGzR3wTsEVU1DYCdKFV8"><!--pnid:b4wdkIi6h1s2M1nZj8nsbO-->创新在「可替换」：香氛密钥药片按约定时间更换，确保药包效能续航；内置 NFC 交互卡，手机轻碰即读方源、产地与调养建议，同步播放舒缓音乐半小时，由强减弱，把「枕头」变成可交互的助眠中心。</p>
+        <h3 data-page-node-id="ZHPk18ZDG04zvheaGNwJdL"><!--pnid:Gr9jrdCLgEvhCBb9SFrJwp-->它想对你说</h3>
+        <p data-page-node-id="QwLblL3vHRqLjmvNIs7tEt" class="talk"><!--pnid:iaF4DhWoakBY3bWo8hmjAv-->「轻碰我，读一读这一夜的方源与产地；把音乐调到刚刚好，今晚就交给秦巴的风与药香。」</p>
+      </div>
+      <div data-page-node-id="afwbO3fkcuGzBFA81ba1cE" class="p-body" data-p="2" hidden>
+        <h2 data-page-node-id="k2A7HfSUQLL6fhU6QbQkwj" class="intro-title"><!--pnid:FkqDiL2ywL40XlhQEsM8Em-->舒缓镇痛腰枕｜以热熨寒 · 秦巴道地草本温养腰府</h2>
+        <p data-page-node-id="UqiFpHMGaKWZ6TOkrendil" class="slogan"><!--pnid:yfoo8B46xA96p3k7PGrUvw-->一枕温香熨寒凝，腰间松了，夜也长了。</p>
+        <h3 data-page-node-id="CJZ09rKGoj0xH7nIRXi1K0"><!--pnid:SXPNlonZggwehO7kPHkCQE-->药包配方</h3>
+        <div data-page-node-id="PRHrAaOESVyw48OnIT0aHt" class="recipe"><span data-page-node-id="niiw7TCeaF0Y35u5NOiTvG"><!--pnid:u2peD6KdctNZMWeydIJMaa-->荞麦壳 250g</span><span data-page-node-id="EqEvwZ5Ur6L5druqvpEaDS"><!--pnid:f4jO29uwGZ1qsaBnSm3MPS-->决明子 150g</span><span data-page-node-id="3hVAnhoZnk56Dn2wvDeLet"><!--pnid:KjIkDnyocfta6WuyXM11p1-->杜仲叶 40g</span><span data-page-node-id="J5dSq5isP8r7p64uIUJdp6"><!--pnid:fNJHdJSYZERBaTHa6m1SGp-->艾叶 30g</span><span data-page-node-id="pKXO9EG7HSAst3TUA0jo9c"><!--pnid:rjyThMhV0buAYtaGkZejxY-->花椒 20g</span><span data-page-node-id="GXWG9bXc3vgM8pVZP5WkMO"><!--pnid:ZPBATIAgwbooDgN1ceyWiM-->小茴香 20g</span><span data-page-node-id="VRiNC7bJ285K4tVQt1geSN"><!--pnid:pRM0p6nTQf0ss99tIXgs64-->肉桂 15g</span><span data-page-node-id="UtPQVdm7vagYwgzJfJsqXN"><!--pnid:69Aom2IFLpUboJDVqHFHNK-->干姜 15g</span><span data-page-node-id="ag5k6mF8XfXh0qbJiHphlY"><!--pnid:NmJUFLHOPkKNfvPcJxB2Up-->白芷 10g</span><span data-page-node-id="knbq1Kz3N2ZsLW1gVIS7vV"><!--pnid:rVRE1Mx4tr9qnNjSghCT3u-->丁香 5g</span><span data-page-node-id="bqSyrnMrp4Wem224CEcVgh"><!--pnid:WVgZNuRAoNDvFNdOFsKHpm-->川芎 15g</span></div>
+        <h3 data-page-node-id="cuo1y6dABqa7QvZjyxOSMH"><!--pnid:1F4XgEZJBXIpxcW1coNthn-->创意说明</h3>
+        <p data-page-node-id="OHuZeZDzxjuVQwNdO4ACGe"><!--pnid:w2zSx6FXN7dlfqluIevwqM-->腰为肾之府，这一枕专为「寒」与「凝」。荞麦壳、决明子铺底，透气承托；杜仲叶 40 克为君，南江道地，补肝肾、强筋骨，正对腰府。艾叶、花椒、小茴香、肉桂、干姜一组温药散寒通络；川芎活血行气，白芷祛风，丁香辛香收尾——温而不燥，通而不猛，是秦巴人「以热熨寒」的老办法。</p>
+        <p data-page-node-id="fujyH047m1qe48jpOD8cDG"><!--pnid:poOJu77Wc7pn7toBQkj7sI-->可替换香氛密钥药片按时更换，确保药包功效续航；NFC 交互卡轻碰即读方源、产地与腰部练操，让每一次倚靠，都有回应。</p>
+        <h3 data-page-node-id="4NMwX8nxA6mI8fPExk2ajL"><!--pnid:DYBwkRdcj4Rmi207t6GFW7-->它想对你说</h3>
+        <p data-page-node-id="j6862oLBmzfJTX5sT7Rnbf" class="talk"><!--pnid:ldCZw6X0s0ikjKbCYVTzEK-->「轻碰我，看一眼方源与产地；跟着做一段腰部练操，让这缕温香替你慢慢松一松。累了，就靠一会儿。」</p>
+      </div>
+    </div>
+    <div data-page-node-id="YCcuvN5P5dSA3gx4S5em0F" class="scroll-hint"><!--pnid:dtXOGZdoKV9vMD2CabUKt6-->↕ 轻滑此处，读完整个故事</div>
+  </section>
+
+  <!--pnid:0434u7LU9KsEzdcBQTGIrU--><!-- 第四行：科普 -->
+  <section data-page-node-id="9zu5sYv6A9tKCvd3LrsVMh" aria-label="香气科普" class="card science-card">
+    <div data-page-node-id="HYuUdUqfqLiZIubsdggLNB" class="eyebrow"><!--pnid:WxW8yT6f3vmfvZuYwo6fUJ-->香气小科普</div>
+    <h2 data-page-node-id="HAuhfBdKpDYu9EEmVK5kv8" class="sci-title"><!--pnid:3B4Aq8kj7NysnIMXtOgsez-->一缕香，如何让经络松下来</h2>
+    <p data-page-node-id="J9kxJDxTXL6yQxZUacMVG4" class="sci-lead"><!--pnid:kaeR5gBJD4NR1L3hQpgoqX-->草本的辛香随呼吸缓缓而来，配合枕具的承托与温敷，给肩颈腰背一段慢慢放松的时间。传统香疗讲「芳香开窍、温通经络」，说的正是这件小事。</p>
+    <div data-page-node-id="T99Qon4OPJITWTHnp49D6q" class="sci-grid">
+      <div data-page-node-id="Vh7p6wNVy7EmAVzXVsYn9U" class="sci-item"><div data-page-node-id="jnBKRUY2DyIHd1cHtDOIof" class="ic"><!--pnid:xDs9sD1tRv8ZAAEc38XdjA-->芳</div><div data-page-node-id="9qv9BhEhuc8JFao7UWHT8k"><div data-page-node-id="6y722WOsLQfCTcK3w85Y2q" class="t"><!--pnid:JxNXmdY2PeYrHHJUhv5PPM-->芳香开窍</div><div data-page-node-id="1dQmru7Vm1S20DfoXXykOR" class="d"><!--pnid:PzjpKjMGxeBe5XdL4LOw8D-->辛香清芳上行，唤醒迟钝感官</div></div></div>
+      <div data-page-node-id="BxarS5TYC9mW3PW32i4lxA" class="sci-item"><div data-page-node-id="k98JTUthwqcH0npwD3pU2i" class="ic"><!--pnid:Z62zQ10TTboyJVF78Lo5EY-->温</div><div data-page-node-id="Rn2DjXDqjYUvJtHrcorGSS"><div data-page-node-id="s9FuznZp6K4JvuRIfr4B9d" class="t"><!--pnid:eMKQaEI1FWNeJCYuid3g3u-->温通经络</div><div data-page-node-id="WRL3YAfyaLOAc9f1MKdrhQ" class="d"><!--pnid:f2bdqxJDsmyQfMg2v8WB3R-->温和热感相助，气血走得更顺</div></div></div>
+      <div data-page-node-id="GBGiAal5ICRyNADUsJSGHO" class="sci-item"><div data-page-node-id="937rnTpWp8BH03sg10Upx7" class="ic"><!--pnid:T7vipxesKmdwZa3KSAqde5-->缓</div><div data-page-node-id="mF4D071SVRaWEUzdJ9W3qQ"><div data-page-node-id="o5S83ZVTULdp1IS651vDO3" class="t"><!--pnid:Lzo6VSPWE4ZB5rcbKfPGr6-->缓释放松</div><div data-page-node-id="EwD5sQ29koKOLt93zJswZ0" class="d"><!--pnid:SIMBozcwFSai4FeOCkcYmN-->承托加香气，睡前缓缓松下来</div></div></div>
+    </div>
+    <p data-page-node-id="G4Jy0yHiKPTNrxKrcNpqrX" class="sci-note"><!--pnid:FWpzNGA1akRuf6Jmnc6hUH-->以上为传统养生经验分享，不作医疗功效承诺；身体不适请及时就医。</p>
+  </section>
+
+  <!--pnid:U3yfeUvOAefOLbmDoZENCW--><!-- 第六行：文化支持 -->
+  <footer data-page-node-id="k9EnwroAlbZ00kaxRpVzQU" class="support">
+    <div data-page-node-id="ohHr6w63W6jJdXLrLVvQRy" class="eyebrow"><!--pnid:0mcBa26nV8tAMOYBwx6tYU-->文化支持</div>
+    <div data-page-node-id="KGIyXbOeTMGoOGL06JsynE" class="org"><!--pnid:PmZKwVwwFpCqunyD9cjJZq-->南江县中医医院</div>
+    <div data-page-node-id="m3oMeOpHns6HvYMTCjsmLX" class="foot"><!--pnid:9jlIkrtrr7yjW8JT8p6LSS-->一枕秦巴药香 · NFC 香氛密钥交互卡</div>
+  </footer>
+</main>
+
+<div data-page-node-id="YJd1z3Wh42AtffX2vpekIN" class="ip-float" id="ipFloat">
+  <div data-page-node-id="dmjm7tcvWNn9BqZp1NqGEa" class="ip-tip" id="ipTip"><span data-page-node-id="jKElcq51NLvV9ZODU9DkFc" class="ip-label"><!--pnid:RGEbHw2AtjwyvSL1nWaA3K-->剩余时间</span><span data-page-node-id="ie1YJwjRZ8Jq7C4IE8J5Is" class="ip-time" id="ipTime"><!--pnid:zYcxhC06QPXB3ZtOdOd8fE-->60天00小时</span><span data-page-node-id="egsmZAiUtyNyoUOzcKQMex" class="ip-state" id="ipState"><!--pnid:YOEHyPrn9wt3CHTAFOyxlp-->点击开始使用</span></div>
+  <button data-page-node-id="gYmfcAIJ42CkspznjvJ5Pc" aria-label="点击开始使用" class="ip-btn" id="ipBtn" title="点击开始使用"><img data-page-node-id="gsXoavEkgfXmhbkr4ozcid" alt="南江本草 IP 形象" draggable="false" height="789" src="https://workbuddy-space-static.codebuddy.work/image/XH3Wui71AfVaXi8Eg5vi5i.jpg" width="900"></button>
+</div>
+
+<div data-page-node-id="tR7GbAQCP6cAqN2ixaVDY3" class="bubble" id="bubble"></div>
+<div data-page-node-id="H85p5EKmlUJB1pX5Kk5F3k" class="toast" id="toast"></div>
+
+<script data-page-node-id="Xome5h54uQOWP3q1WuYDf8" data-pnid-children="IqKVNrG4Uo1PSfAaNt758l">
+(function(){
+  'use strict';
+
+  /* ============ 可配置项 ============ */
+  var TOTAL_DAYS = 60;         // 最佳使用时长（天）· 两个月
+  var MUSIC_MINUTES = 30;      // 背景音乐自动停止时长（分钟）
+  var MUSIC_URL = 'https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3'; // 主音源：用户上传的国内COS直链（12月11日.mp3）
+  var FALLBACK_URL = 'https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3'; // 备用音源：稳定CDN，主链接过期时自动切换
+  var currentSrc = MUSIC_URL;      // 当前实际使用的音源
+  var mm0 = location.search.match(/[?&]music=([^&]+)/);  // ?music= 覆盖主源
+  if (mm0) { try { MUSIC_URL = decodeURIComponent(mm0[1]); } catch (e) {} }
+  var TOTAL_MS = TOTAL_DAYS * 24 * 60 * 60 * 1000;
+  var CAPS = ['安神颈枕 · 秦巴一夜','舒缓镇痛腰枕 · 以热熨寒'];
+  var SHORT = { '1':'安神颈枕', '2':'舒缓镇痛腰枕' };
+
+  var qs = window.location.search;
+  var mm = /[?&]music=([^&]+)/.exec(qs);
+  if (mm) { try { MUSIC_URL = decodeURIComponent(mm[1]); } catch (e) {} }
+  var pm = /[?&]p=(\d+)/.exec(qs);
+  var current = (pm && SHORT[pm[1]]) ? pm[1] : '1';
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmt(ts){
+    var d = new Date(ts);
+    var mo = d.getMonth() + 1;
+    return mo + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function storeKey(){ return 'xn_p' + current + '_start_v1'; }
+  function readStart(){
+    try { var v = window.localStorage.getItem(storeKey()); return v ? parseInt(v,10) : 0; }
+    catch (e) { return 0; }
+  }
+  function writeStart(v){ try { window.localStorage.setItem(storeKey(), '' + v); } catch (e) {} }
+  function showToast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    window.setTimeout(function(){ t.classList.remove('show'); }, 2300);
+  }
+  function showBubble(msg){
+    var b = $('bubble'); b.textContent = msg; b.classList.add('show');
+    window.setTimeout(function(){ b.classList.remove('show'); }, 3600);
+  }
+
+  /* ============ 产品切换 ============ */
+  var switchBtns = $('switcher').children;
+  var bodies = document.querySelectorAll('.p-body');
+  function selectProduct(n){
+    current = '' + n;
+    $('topTitle').textContent = SHORT[current];
+    for (var i = 0; i < switchBtns.length; i++) {
+      switchBtns[i].classList.toggle('is-active', switchBtns[i].getAttribute('data-p') === current);
+    }
+    for (var j = 0; j < bodies.length; j++) {
+      bodies[j].hidden = bodies[j].getAttribute('data-p') !== current;
+    }
+    $('introScroll').scrollTop = 0;
+    go(current === '2' ? 1 : 0);
+    try { window.history.replaceState(null, '', '?p=' + current); } catch (e) {}
+    render();
+  }
+  for (var s = 0; s < switchBtns.length; s++) {
+    (function(btn){ btn.addEventListener('click', function(){ selectProduct(btn.getAttribute('data-p')); }); })(switchBtns[s]);
+  }
+
+  /* ============ 轮播 ============ */
+  var slideEls = $('slides').children, dotEls = $('dots').children;
+  var idx = 0, auto = null;
+  function go(n){
+    idx = (n + slideEls.length) % slideEls.length;
+    for (var i = 0; i < slideEls.length; i++) {
+      if (i === idx) { slideEls[i].classList.add('is-active'); dotEls[i].classList.add('is-active'); }
+      else { slideEls[i].classList.remove('is-active'); dotEls[i].classList.remove('is-active'); }
+    }
+    $('capTitle').textContent = CAPS[idx];
+    $('capNum').textContent = pad(idx+1) + ' / ' + pad(slideEls.length);
+  }
+  function restartAuto(){ if (auto) window.clearInterval(auto); auto = window.setInterval(function(){ go(idx+1); }, 5200); }
+  $('prevBtn').addEventListener('click', function(){ go(idx-1); restartAuto(); });
+  $('nextBtn').addEventListener('click', function(){ go(idx+1); restartAuto(); });
+  for (var d = 0; d < dotEls.length; d++) {
+    (function(k){ dotEls[k].addEventListener('click', function(){ go(k); restartAuto(); }); })(d);
+  }
+  var car = $('carousel');
+  car.addEventListener('mouseenter', function(){ if (auto) window.clearInterval(auto); });
+  car.addEventListener('mouseleave', restartAuto);
+  var tx = 0;
+  car.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  car.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) { go(idx + (dx < 0 ? 1 : -1)); restartAuto(); }
+  }, {passive:true});
+  restartAuto();
+
+  /* ============ 两个月倒计时 ============ */
+  var tick = null;
+  function hms(ms){
+    var t = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    if (d > 0) return d + '天' + pad(h) + '小时';       // 大于一天：X天XX小时
+    return pad(h) + ':' + pad(m) + ':' + pad(sec);      // 小于一天：时:分:秒
+  }
+  function updateIpTip(){
+    var st = readStart();
+    var left = st ? st + TOTAL_MS - Date.now() : TOTAL_MS;
+    $('ipTime').textContent = hms(left);
+    $('ipState').textContent = !st ? '点击开始使用' : (left <= 0 ? '已完成' : '计时中');
+  }
+  function updateCountdown(){
+    updateIpTip();
+    var st = readStart();
+    if (!st) return;
+    var left = st + TOTAL_MS - Date.now();
+    if (left <= 0) {
+      $('cdValue').textContent = '00秒';
+      $('bar').style.width = '100%';
+      $('expiredBox').hidden = false;
+      return;
+    }
+    var days = Math.floor(left / 86400000);
+    var hours = Math.floor((left % 86400000) / 3600000);
+    var mins = Math.floor((left % 3600000) / 60000);
+    var secs = Math.floor((left % 60000) / 1000);
+    var cdText = '';
+    if (days > 0) cdText += pad(days) + '天';
+    if (days > 0 || hours > 0) cdText += pad(hours) + '小时';
+    if (days > 0 || hours > 0 || mins > 0) cdText += pad(mins) + '分钟';
+    $('cdValue').textContent = cdText + pad(secs) + '秒';
+    $('bar').style.width = Math.max(0, Math.min(100, (Date.now() - st) / TOTAL_MS * 100)).toFixed(2) + '%';
+    $('expiredBox').hidden = true;
+  }
+  function render(){
+    var st = readStart();
+    $('idleState').hidden = !!st;
+    $('activeState').hidden = !st;
+    $('startBtn').disabled = !!st;
+    updateIpTip();
+    if (!st) return;
+    $('startAt').textContent = fmt(st);
+    $('endAt').textContent = fmt(st + TOTAL_MS);
+    updateCountdown();
+    if (tick) window.clearInterval(tick);
+    tick = window.setInterval(updateCountdown, 1000);
+  }
+  $('startBtn').addEventListener('click', function(){
+    if (readStart()) return;  // 仅可开始一次
+    this.disabled = true;
+    writeStart(Date.now()); render(); showToast('已开始使用，愿药香伴你入眠');
+  });
+
+  /* ============ 背景音乐：唱片旋转 + 音符跳动 + 由强减弱 + 30 分钟自动停止 ============ */
+  var playing = false, wantPlaying = true, userPaused = false, stopTimer = null, fadeTimer = null, audioEl = null, sound = null, unlockBound = false;
+
+  function createSound(){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    var ctx = new Ctx();
+    var master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    var filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 1800; filter.connect(master);
+    return { ctx:ctx, master:master, filter:filter, timer:null, step:0 };
+  }
+  var scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+  var pattern = [0, 2, 4, 3, 1, 2, 5, 4, 0, 3, 2, 1, 4, 2, 3, 0];
+  function pluck(f, vol, dur){
+    var t = sound.ctx.currentTime + 0.02;
+    var o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sound.filter);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function startAmbient(){
+    if (!sound) sound = createSound();
+    if (!sound) return false;
+    if (sound.ctx.state === 'suspended') { try { var rp = sound.ctx.resume(); if (rp && rp.catch) rp.catch(function(){}); } catch (e) {} }
+    if (sound.timer) return sound.ctx.state === 'running';
+    var t = sound.ctx.currentTime;
+    sound.master.gain.setValueAtTime(0.0001, t);
+    sound.master.gain.linearRampToValueAtTime(1, t + 1.5);
+    sound.master.gain.linearRampToValueAtTime(0.05, t + 1.5 + MUSIC_MINUTES * 60);
+    sound.timer = window.setInterval(function(){
+      if (!sound || sound.ctx.state !== 'running') return;
+      var f = scale[pattern[sound.step % pattern.length]];
+      pluck(f, 0.08, 2.8);
+      if (sound.step % 4 === 0) pluck(f / 2, 0.035, 4.4);
+      sound.step++;
+    }, 1800);
+    return sound.ctx.state === 'running';
+  }
+  function stopAmbient(){
+    if (!sound) return;
+    if (sound.timer) { window.clearInterval(sound.timer); sound.timer = null; }
+    var ctx = sound.ctx;
+    sound.master.gain.cancelScheduledValues(ctx.currentTime);
+    sound.master.gain.setValueAtTime(sound.master.gain.value, ctx.currentTime);
+    sound.master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+    sound = null;
+    window.setTimeout(function(){ try { ctx.close(); } catch (e) {} }, 1500);
+  }
+  function updateMusicUI(){
+    var w = $('musicWrap'), b = $('discBtn'), ic = $('ppIcon');
+    if (wantPlaying) { w.classList.add('on'); b.classList.add('on'); b.classList.remove('paused'); ic.classList.add('pause'); b.setAttribute('aria-label','暂停背景音乐'); b.title = '暂停背景音乐'; }
+    else { w.classList.remove('on'); b.classList.remove('on'); b.classList.add('paused'); ic.classList.remove('pause'); b.setAttribute('aria-label','播放背景音乐'); b.title = '播放背景音乐'; }
+  }
+  function finishStart(){
+    if (playing) return;
+    playing = true; wantPlaying = true; updateMusicUI();
+    if (stopTimer) window.clearTimeout(stopTimer);
+    stopTimer = window.setTimeout(function(){ stopMusic(true); }, MUSIC_MINUTES * 60 * 1000);
+    if (MUSIC_URL) {
+      fadeTimer = window.setInterval(function(){
+        if (!audioEl) return;
+        var elapsed = (Date.now() - fadeFrom) / 1000;
+        audioEl.volume = Math.max(0.02, 0.35 * (1 - elapsed / (MUSIC_MINUTES * 60)));
+      }, 5000);
+    }
+  }
+  var fadeFrom = 0;
+  function playFile(){
+    try {
+      if (!audioEl) {
+        audioEl = $('bgmAudio') || new Audio(MUSIC_URL);  // 复用页面顶部内联元素，下载更早开始
+        audioEl.loop = true; audioEl.volume = 0.35; audioEl.autoplay = true; audioEl.playsInline = true; audioEl.preload = 'auto';
+        // 兜底：个别浏览器 loop 失效时，播完立即从头续播，直到 30 分钟自动停止
+        audioEl.addEventListener('ended', function(){
+          if (wantPlaying && !userPaused) { try { this.currentTime = 0; var p = this.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {} }
+        });
+        // 主音源失效（如COS签名过期）时自动切到稳定备用源，避免页面静音
+        audioEl.addEventListener('error', function(){
+          if (currentSrc === FALLBACK_URL) return;
+          currentSrc = FALLBACK_URL;
+          try { audioEl.src = FALLBACK_URL; audioEl.load(); if (wantPlaying && !userPaused) { var pf = audioEl.play(); if (pf && pf.catch) pf.catch(function(){}); } } catch (e) {}
+        });
+      }
+      if (audioEl.getAttribute('src') && audioEl.getAttribute('src') !== currentSrc) { audioEl.src = currentSrc; audioEl.load(); }
+      fadeFrom = Date.now();
+      var p = audioEl.play();
+      if (p && p.then) p.then(function(){ finishStart(); }).catch(function(){ bindUnlock(); });
+      else finishStart();
+    } catch (e) { finishStart(); }
+  }
+  function tryStart(){
+    if (MUSIC_URL) { playFile(); return; }
+    if (startAmbient()) finishStart();
+    else if (sound) {
+      window.setTimeout(function(){ if (!playing && sound && sound.ctx.state === 'running') finishStart(); }, 260);
+    }
+  }
+  function stopMusic(auto){
+    playing = false; wantPlaying = false;
+    if (stopTimer) { window.clearTimeout(stopTimer); stopTimer = null; }
+    if (fadeTimer) { window.clearInterval(fadeTimer); fadeTimer = null; }
+    if (audioEl) { try { audioEl.pause(); } catch (e) {} }  // 保留元素，避免重建导致重新下载/重复绑定
+    stopAmbient(); updateMusicUI();
+    if (auto) showBubble('音乐已陪伴 30 分钟，轻轻停下了');
+  }
+  function bindUnlock(){
+    if (unlockBound) return;
+    unlockBound = true;
+    var handler = function(){
+      document.removeEventListener('pointerdown', handler);
+      document.removeEventListener('keydown', handler);
+      document.removeEventListener('touchstart', handler);
+      unlockBound = false;
+      if (!playing && !userPaused && wantPlaying) tryStart();
+    };
+    document.addEventListener('pointerdown', handler);
+    document.addEventListener('keydown', handler);
+    document.addEventListener('touchstart', handler, {passive:true});
+  }
+  $('discBtn').addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  $('discBtn').addEventListener('click', function(){
+    if (wantPlaying) { userPaused = true; wantPlaying = false; stopMusic(false); showBubble('音乐已暂停'); }
+    else { userPaused = false; wantPlaying = true; tryStart(); showBubble('音乐已开启 · 半小时后由强减弱自动停'); }
+  });
+
+  $('ipBtn').addEventListener('click', function(){
+    if (suppressClick) return;                // 拖拽松手后抑制误触
+    if (!readStart()) $('startBtn').click();  // 已开始则只保留按压动效，不重置
+  });
+
+  /* 玩偶悬浮：可拖拽停靠左/右，垂直限制在屏幕上下各留 20% 空隙；文字卡片默认 50%/按下 100%/松开 2 秒渐变回 50% */
+  var ipFloat = $('ipFloat');
+  var dockLeft = false, ipY = 0, drag = null, suppressClick = false;
+  var tipPress = function(){ ipFloat.classList.add('pressed'); };
+  var tipRelease = function(){ ipFloat.classList.remove('pressed'); };
+  function ipClamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function ipBounds(){
+    var vh = window.innerHeight, h = ipFloat.offsetHeight || 92;
+    var lo = vh * 0.20, hi = Math.max(lo, vh * 0.80 - h);  // 上下各留 20%
+    return { lo:lo, hi:hi };
+  }
+  function placeIP(animate){
+    var vw = window.innerWidth, w = ipFloat.offsetWidth || 240, b = ipBounds();
+    ipY = ipClamp(ipY, b.lo, b.hi);
+    var x = dockLeft ? 14 : (vw - w - 14);
+    ipFloat.classList.toggle('dock-left', dockLeft);
+    if (!animate) ipFloat.classList.add('dragging');
+    ipFloat.style.right = 'auto';
+    ipFloat.style.left = x + 'px';
+    ipFloat.style.top = ipY + 'px';
+    if (!animate) { void ipFloat.offsetWidth; ipFloat.classList.remove('dragging'); }
+  }
+  function initIP(){
+    var b = ipBounds();
+    ipY = window.innerHeight * 0.618 - (ipFloat.offsetHeight || 92) / 2;
+    ipY = ipClamp(ipY, b.lo, b.hi);
+    placeIP(false);
+  }
+  ipFloat.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { sx:e.clientX, sy:e.clientY, oy:ipY, moved:false, onBtn: !!(e.target.closest && e.target.closest('#ipBtn')) };
+    try { ipFloat.setPointerCapture(e.pointerId); } catch (err) {}
+    ipFloat.classList.add('dragging');
+    tipPress();
+  });
+  ipFloat.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    var b = ipBounds(), vw = window.innerWidth, w = ipFloat.offsetWidth;
+    ipY = ipClamp(drag.oy + dy, b.lo, b.hi);
+    var baseX = dockLeft ? 14 : (vw - w - 14);
+    ipFloat.style.left = ipClamp(baseX + dx, 4, vw - w - 4) + 'px';
+    ipFloat.style.top = ipY + 'px';
+  });
+  function endDrag(){
+    if (!drag) return;
+    var moved = drag.moved, onBtn = drag.onBtn;
+    drag = null;
+    ipFloat.classList.remove('dragging');
+    tipRelease();
+    if (moved) {
+      var rect = ipFloat.getBoundingClientRect();
+      dockLeft = (rect.left + rect.width / 2) < window.innerWidth / 2;
+      suppressClick = true;
+      window.setTimeout(function(){ suppressClick = false; }, 80);
+      placeIP(true);
+    } else if (onBtn && !suppressClick && !readStart()) {
+      $('startBtn').click();  // setPointerCapture 会拦截 click，纯点击玩偶时手动触发开始
+    }
+  }
+  ipFloat.addEventListener('pointerup', endDrag);
+  ipFloat.addEventListener('pointercancel', endDrag);
+  window.addEventListener('blur', function(){ tipRelease(); if (drag) endDrag(); });
+  window.addEventListener('resize', function(){ placeIP(false); });
+  $('ipBtn').addEventListener('keydown', function(e){ if (e.key === ' ' || e.key === 'Enter') tipPress(); });
+  $('ipBtn').addEventListener('keyup', tipRelease);
+
+  /* 初始化 */
+  initIP();
+  selectProduct(current);
+  wantPlaying = true; updateMusicUI();
+  tryStart();
+  if (!playing) bindUnlock();
+  /* 切回前台或浏览器随后允许自动播放时立即补播 */
+  function retryMusic(){ if (!playing && wantPlaying && !userPaused) tryStart(); }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) retryMusic(); });
+  window.addEventListener('pageshow', retryMusic);
+})();
+</script>
+</body>
+</html>
