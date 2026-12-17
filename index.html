@@ -195,7 +195,7 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
 </style>
 </head>
 <body data-page-node-id="IAwOyz7cHmy7HLEdlGI278">
-<audio data-page-node-id="DaifWSau8mWBBcMKyGeMGR" autoplay hidden id="bgmAudio" loop playsinline preload="auto" src="https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3"></audio>
+<audio data-page-node-id="DaifWSau8mWBBcMKyGeMGR" autoplay hidden id="bgmAudio" loop playsinline preload="auto" src="bgm.mp3"></audio>
 <div data-page-node-id="KMupBRFoioSrd1HzfCyjla" aria-hidden="true" class="glow a"></div>
 <div data-page-node-id="GUJ0ESemJzIvYmzIVLAr5P" aria-hidden="true" class="glow b"></div>
 
@@ -318,12 +318,22 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   /* ============ 可配置项 ============ */
   var TOTAL_DAYS = 60;         // 最佳使用时长（天）· 两个月
   var MUSIC_MINUTES = 30;      // 背景音乐自动停止时长（分钟）
-  var MUSIC_URL = 'https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3'; // 主音源：用户上传的国内COS直链（12月11日.mp3）
-  var FALLBACK_URL = 'https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3'; // 备用音源：稳定CDN，主链接过期时自动切换
+  var MUSIC_URL = 'bgm.mp3'; // 主音源：压缩版音乐（随站点一起部署，487K，加载快、不过期）
+  var FALLBACK_URL = 'https://workbuddy-space-static.codebuddy.work/image/nsQEhb6y9gv3CHlOYohQXt.mp3'; // 备用音源：原稳定CDN，主音源异常时自动切换
   var currentSrc = MUSIC_URL;      // 当前实际使用的音源
   var mm0 = location.search.match(/[?&]music=([^&]+)/);  // ?music= 覆盖主源
   if (mm0) { try { MUSIC_URL = decodeURIComponent(mm0[1]); } catch (e) {} }
   var TOTAL_MS = TOTAL_DAYS * 24 * 60 * 60 * 1000;
+
+  /* ===== 云端共享计时（Supabase）· 香囊一物一码 =====
+     - 网址带 ?id=香囊编号 时启用：激活时间存云端，所有人扫码共享同一个起点
+     - 同一 id 下颈枕(_p1)与腰枕(_p2)各存一条记录，互不影响
+     - 无 id 时自动降级为原来的本地 localStorage 逻辑，不影响直接访问 */
+  var SACHET_ID = (function(){ var m = location.search.match(/[?&]id=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; })();
+  var SB_URL = 'https://fzxkivnukfzgvvnzkksr.supabase.co';
+  var SB_KEY = 'sb_publishable_0oHlsgkDR58D4jBhacm6AA_4XMYruVd';
+  var cloudReady = false;
+
   var CAPS = ['安神颈枕 · 秦巴一夜','舒缓镇痛腰枕 · 以热熨寒'];
   var SHORT = { '1':'安神颈枕', '2':'舒缓镇痛腰枕' };
 
@@ -332,6 +342,10 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   if (mm) { try { MUSIC_URL = decodeURIComponent(mm[1]); } catch (e) {} }
   var pm = /[?&]p=(\d+)/.exec(qs);
   var current = (pm && SHORT[pm[1]]) ? pm[1] : '1';
+
+  // 云端记录 ID：基础香囊 id + 产品后缀，颈枕 _p1 / 腰枕 _p2 各自独立
+  function cloudId(){ return SACHET_ID ? (SACHET_ID + '_p' + current) : ''; }
+  function cloudCacheKey(){ return 'xn_cloud_' + cloudId(); }
 
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
@@ -342,10 +356,99 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   }
   function storeKey(){ return 'xn_p' + current + '_start_v1'; }
   function readStart(){
-    try { var v = window.localStorage.getItem(storeKey()); return v ? parseInt(v,10) : 0; }
+    try {
+      if (SACHET_ID) {
+        var cv = window.localStorage.getItem(cloudCacheKey());
+        return cv ? parseInt(cv, 10) : 0;   // 有 id 但未同步到云端时间前，视为未开始
+      }
+      var v = window.localStorage.getItem(storeKey()); return v ? parseInt(v,10) : 0;
+    }
     catch (e) { return 0; }
   }
   function writeStart(v){ try { window.localStorage.setItem(storeKey(), '' + v); } catch (e) {} }
+
+  /* ============ 云端共享激活时间（香囊一物一码） ============
+     有 SACHET_ID：readStart 返回云端时间；无 id：保持本地逻辑 */
+  // Supabase REST：无需加载 SDK，用 publishable key 直接 fetch
+  function sbHeaders(extra){
+    var h = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+    if (extra) { for (var k in extra) h[k] = extra[k]; }
+    return h;
+  }
+  function sbUrl(query){ return SB_URL + '/rest/v1/sachet' + (query || ''); }
+  var cloudReadyPromise = null;
+  function initCloud(){
+    if (!SACHET_ID) return Promise.resolve(false);
+    cloudReady = true;  // publishable key 直连，无需登录
+    cloudReadyPromise = Promise.resolve(true);
+    return cloudReadyPromise;
+  }
+  // 读取香囊记录：返回 {ok, exists, activatedAt}
+  //  ok=false 表示云端不可用（调用方按本地降级处理）
+  //  id 为「基础id+产品后缀」，颈枕/腰枕各读各的记录
+  function cloudGet(cb, id){
+    id = id || cloudId();
+    try {
+      fetch(sbUrl('?id=eq.' + encodeURIComponent(id) + '&select=activated_at'), { headers: sbHeaders() })
+        .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function(arr){
+          var d = arr && arr[0];
+          cb({ ok:true, exists:!!d, activatedAt:(d && d.activated_at) || 0 });
+        })
+        .catch(function(){ cb({ ok:false }); });
+    } catch (e) { cb({ ok:false }); }
+  }
+  // 首次登记：插入 activated_at=0 的未开始记录（重复插入忽略，幂等）
+  function cloudInit(cb, id){
+    id = id || cloudId();
+    try {
+      fetch(sbUrl(''), {
+        method:'POST',
+        headers: sbHeaders({ 'Prefer':'return=minimal,resolution=ignore-duplicates' }),
+        body: JSON.stringify({ id: id, activated_at: 0, created_at: Date.now() })
+      }).then(function(r){ cb && cb(r.ok || r.status === 409); })
+        .catch(function(){ cb && cb(false); });
+    } catch (e) { cb && cb(false); }
+  }
+  // 开始计时：仅当 activated_at=0 时写入时间戳，保证「第一个点开始的人」生效
+  // 用查询条件 activated_at=eq.0 + RLS 更新策略双重保证；返回数组非空即写入成功
+  function cloudActivate(ts, cb, id){
+    id = id || cloudId();
+    try {
+      fetch(sbUrl('?id=eq.' + encodeURIComponent(id) + '&activated_at=eq.0'), {
+        method:'PATCH',
+        headers: sbHeaders({ 'Prefer':'return=representation' }),
+        body: JSON.stringify({ activated_at: ts })
+      }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function(arr){ cb && cb(!!(arr && arr.length > 0)); })
+        .catch(function(){ cb && cb(false); });
+    } catch (e) { cb && cb(false); }
+  }
+  // 用云端时间覆盖本地缓存，使后续同步 readStart() 读到权威值
+  function adoptCloudTime(ts, id){
+    if (!ts) return;
+    id = id || cloudId();
+    try {
+      if (SACHET_ID) window.localStorage.setItem('xn_cloud_' + id, '' + ts);
+      else writeStart(ts);
+    } catch (e) {}
+  }
+  // 读取「当前产品」的云端记录并渲染；切换产品时会重新调用，id 不匹配时丢弃过期回调
+  function syncCloud(){
+    if (!SACHET_ID) return;
+    var id = cloudId();
+    initCloud().then(function(ok){
+      if (!ok || id !== cloudId()) return;  // 产品已切换，丢弃过期结果
+      cloudGet(function(d){
+        if (id !== cloudId()) return;        // 产品已切换，丢弃过期结果
+        if (!d.ok) return;                   // 云端不可用，保持本地逻辑
+        if (!d.exists) { cloudInit(function(){}, id); return; }  // 未登记 → 插入未开始记录
+        if (d.activatedAt) { adoptCloudTime(d.activatedAt, id); render(); }
+        else { render(); }                   // 有记录但未激活 → 保持开始按钮
+      }, id);
+    });
+  }
+
   function showToast(msg){
     var t = $('toast'); t.textContent = msg; t.classList.add('show');
     window.setTimeout(function(){ t.classList.remove('show'); }, 2300);
@@ -369,8 +472,9 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
     }
     $('introScroll').scrollTop = 0;
     go(current === '2' ? 1 : 0);
-    try { window.history.replaceState(null, '', '?p=' + current); } catch (e) {}
+    try { window.history.replaceState(null, '', '?p=' + current + (SACHET_ID ? '&id=' + encodeURIComponent(SACHET_ID) : '')); } catch (e) {}
     render();
+    syncCloud();   // 切换产品后读取该产品各自的云端计时记录
   }
   for (var s = 0; s < switchBtns.length; s++) {
     (function(btn){ btn.addEventListener('click', function(){ selectProduct(btn.getAttribute('data-p')); }); })(switchBtns[s]);
@@ -456,9 +560,25 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
     tick = window.setInterval(updateCountdown, 1000);
   }
   $('startBtn').addEventListener('click', function(){
-    if (readStart()) return;  // 仅可开始一次
-    this.disabled = true;
-    writeStart(Date.now()); render(); showToast('已开始使用，愿药香伴你入眠');
+    if (readStart()) return;  // 已开始则不可重复
+    var btn = this;
+    var ts = Date.now();
+    if (SACHET_ID) {
+      // 香囊模式：条件写入激活时间，仅第一个点开始的人生效（按当前产品分别激活）
+      var id = cloudId();
+      initCloud().then(function(ok){
+        if (id !== cloudId()) return;  // 产品已切换，放弃本次激活
+        if (!ok) { btn.disabled = true; adoptCloudTime(ts, id); render(); showToast('已开始使用，愿药香伴你入眠'); return; }
+        cloudActivate(ts, function(won){
+          if (id !== cloudId()) return;  // 产品已切换，放弃本次结果
+          if (won) { adoptCloudTime(ts, id); }
+          else { cloudGet(function(d){ if (d.ok && d.activatedAt) adoptCloudTime(d.activatedAt, id); }, id); } // 别人已激活，以云端为准
+          btn.disabled = true; render(); showToast('已开始使用，愿药香伴你入眠');
+        }, id);
+      });
+    } else {
+      btn.disabled = true; writeStart(ts); render(); showToast('已开始使用，愿药香伴你入眠');
+    }
   });
 
   /* ============ 背景音乐：唱片旋转 + 音符跳动 + 由强减弱 + 30 分钟自动停止 ============ */
@@ -669,6 +789,11 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   wantPlaying = true; updateMusicUI();
   tryStart();
   if (!playing) bindUnlock();
+  /* 香囊模式：云端读取已由 selectProduct() → syncCloud() 统一触发
+     ① 无文档 → 插入一条 activatedAt=0 的未开始记录，显示开始按钮
+     ② 有文档且已激活 → 采用云端激活时间，所有人看到同一倒计时
+     ③ 有文档但未激活 → 保持开始按钮，等待点击
+     颈枕 _p1 / 腰枕 _p2 各自独立记录，切换产品时重新同步 */
   /* 切回前台或浏览器随后允许自动播放时立即补播 */
   function retryMusic(){ if (!playing && wantPlaying && !userPaused) tryStart(); }
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) retryMusic(); });
