@@ -332,7 +332,7 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   var SACHET_ID = (function(){ var m = location.search.match(/[?&]id=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; })();
   var SB_URL = 'https://fzxkivnukfzgvvnzkksr.supabase.co';
   var SB_KEY = 'sb_publishable_0oHlsgkDR58D4jBhacm6AA_4XMYruVd';
-  var cloudReady = false;
+  var SB_FN = SB_URL + '/functions/v1/activate';  // 写入经服务端代理（IP限流+条件激活）
 
   var CAPS = ['安神颈枕 · 秦巴一夜','舒缓镇痛腰枕 · 以热熨寒'];
   var SHORT = { '1':'安神颈枕', '2':'舒缓镇痛腰枕' };
@@ -376,13 +376,6 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
     return h;
   }
   function sbUrl(query){ return SB_URL + '/rest/v1/sachet' + (query || ''); }
-  var cloudReadyPromise = null;
-  function initCloud(){
-    if (!SACHET_ID) return Promise.resolve(false);
-    cloudReady = true;  // publishable key 直连，无需登录
-    cloudReadyPromise = Promise.resolve(true);
-    return cloudReadyPromise;
-  }
   // 读取香囊记录：返回 {ok, exists, activatedAt}
   //  ok=false 表示云端不可用（调用方按本地降级处理）
   //  id 为「基础id+产品后缀」，颈枕/腰枕各读各的记录
@@ -398,57 +391,20 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
         .catch(function(){ cb({ ok:false }); });
     } catch (e) { cb({ ok:false }); }
   }
-  // 首次登记：插入 activated_at=0 的未开始记录（重复插入忽略，幂等）
-  function cloudInit(cb, id){
-    id = id || cloudId();
-    try {
-      fetch(sbUrl(''), {
-        method:'POST',
-        headers: sbHeaders({ 'Prefer':'return=minimal,resolution=ignore-duplicates' }),
-        body: JSON.stringify({ id: id, activated_at: 0, created_at: Date.now() })
-      }).then(function(r){ cb && cb(r.ok || r.status === 409); })
-        .catch(function(){ cb && cb(false); });
-    } catch (e) { cb && cb(false); }
-  }
-  // 开始计时：仅当 activated_at=0 时写入时间戳，保证「第一个点开始的人」生效
-  // 用查询条件 activated_at=eq.0 + RLS 更新策略双重保证；返回数组非空即写入成功
-  function cloudActivate(ts, cb, id){
-    id = id || cloudId();
-    try {
-      fetch(sbUrl('?id=eq.' + encodeURIComponent(id) + '&activated_at=eq.0'), {
-        method:'PATCH',
-        headers: sbHeaders({ 'Prefer':'return=representation' }),
-        body: JSON.stringify({ activated_at: ts })
-      }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-        .then(function(arr){ cb && cb(!!(arr && arr.length > 0)); })
-        .catch(function(){ cb && cb(false); });
-    } catch (e) { cb && cb(false); }
-  }
-
-  // ===== 串行写队列：保证「确保记录存在」一定在「条件激活」之前完成 =====
-  // 避免页面初始化的幂等插入与用户点击的激活写入并发乱序，导致 PATCH 匹配不到记录
-  var writeQueue = Promise.resolve();
-  function enqueueWrite(fn){
-    writeQueue = writeQueue.then(fn, function(){});
-    return writeQueue;
-  }
-  // 幂等插入一条 activated_at=0 的记录（Promise 版）
-  function ensureRecord(id){
-    return fetch(sbUrl(''), {
+  // ===== 写入经服务端代理：Edge Function 读取真实IP → 限流 → 条件激活 =====
+  // anon 已无 sachet 写权限，无法绕过；返回 {ok, limited, activatedAt, count}
+  function cloudActivateViaFn(ts, id){
+    return fetch(SB_FN, {
       method:'POST',
-      headers: sbHeaders({ 'Prefer':'return=minimal,resolution=ignore-duplicates' }),
-      body: JSON.stringify({ id: id, activated_at: 0, created_at: Date.now() })
-    }).catch(function(){});
-  }
-  // 条件激活（Promise 版）：仅在 activated_at=0 时写入；返回 true 表示由本用户写入成功
-  function activateRecord(ts, id){
-    return fetch(sbUrl('?id=eq.' + encodeURIComponent(id) + '&activated_at=eq.0'), {
-      method:'PATCH',
-      headers: sbHeaders({ 'Prefer':'return=representation' }),
-      body: JSON.stringify({ activated_at: ts })
-    }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function(arr){ return !!(arr && arr.length > 0); })
-      .catch(function(){ return false; });
+      headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify({ id: id, ts: ts })
+    }).then(function(r){
+        return r.json().then(function(d){ return { status:r.status, data:d }; });
+    }).then(function(res){
+        if (res.status === 429) return { ok:false, limited:true, count:res.data && res.data.count };
+        if (!res.data || res.data.error) return { ok:false, limited:false };
+        return { ok:true, limited:false, activatedAt:res.data.activated_at, count:res.data.count };
+    }).catch(function(){ return { ok:false, limited:false }; });
   }
 
   // 用云端时间覆盖本地缓存，使后续同步 readStart() 读到权威值
@@ -464,17 +420,13 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   function syncCloud(){
     if (!SACHET_ID) return;
     var id = cloudId();
-    initCloud().then(function(ok){
-      if (!ok || id !== cloudId()) return;  // 产品已切换，丢弃过期结果
-      cloudGet(function(d){
-        if (id !== cloudId()) return;        // 产品已切换，丢弃过期结果
-        if (!d.ok) return;                   // 云端不可用，保持本地逻辑
-        // 未登记 → 幂等插入一条未开始记录（进入串行写队列，避免与激活写入乱序）
-        if (!d.exists) { enqueueWrite(function(){ return ensureRecord(id); }); return; }
-        if (d.activatedAt) { adoptCloudTime(d.activatedAt, id); render(); }
-        else { render(); }                   // 有记录但未激活 → 保持开始按钮
-      }, id);
-    });
+    cloudGet(function(d){
+      if (id !== cloudId()) return;          // 产品已切换，丢弃过期结果
+      if (!d.ok) return;                     // 云端不可用，保持本地逻辑
+      // 未登记 / 有记录但未激活：都保持开始按钮（激活时由服务端原子创建记录）
+      if (d.activatedAt) { adoptCloudTime(d.activatedAt, id); render(); }
+      else { render(); }
+    }, id);
   }
 
   function showToast(msg){
@@ -601,23 +553,24 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
 
     if (!SACHET_ID) return;  // 纯本地模式到此为止
 
-    // ===== 云端信号后台静默发送，不阻塞界面 =====
-    // 进入串行写队列：先确保记录存在（幂等插入），再条件激活，保证写入顺序
+    // ===== 云端信号后台静默发送（经服务端代理，含IP限流），不阻塞界面 =====
     var id = cloudId();
-    initCloud();               // publishable key 直连，无需登录
-    enqueueWrite(function(){ return ensureRecord(id); })
-      .then(function(){ return activateRecord(ts, id); })
-      .then(function(won){
-        if (id !== cloudId()) return;  // 产品已切换，放弃本次结果
-        if (won) return;               // 写入成功：本地 ts 即权威时间，无需改动
-        // 别人已先激活：用云端权威时间校正本地（极少并发场景，校正时倒计时会微调）
-        cloudGet(function(d){
-          if (id === cloudId() && d.ok && d.activatedAt) {
-            adoptCloudTime(d.activatedAt, id);
-            render();
-          }
-        }, id);
-      });
+    cloudActivateViaFn(ts, id).then(function(res){
+      if (id !== cloudId()) return;  // 产品已切换，放弃本次结果
+      if (res.limited) {
+        // 触发IP限流：回滚乐观的本地时间，恢复开始按钮并提示
+        try { window.localStorage.removeItem(cloudCacheKey()); } catch (e) {}
+        render();
+        showToast(res.count ? '今日激活次数已达上限，请明天再试' : '操作过于频繁，请稍后再试');
+        return;
+      }
+      if (!res.ok) return;           // 网络异常：本地已开始，静默保留
+      // 写入成功：用服务端返回的权威时间校正本地（并发时以先激活者为准）
+      if (res.activatedAt && res.activatedAt !== ts) {
+        adoptCloudTime(res.activatedAt, id);
+        render();
+      }
+    });
   });
 
   /* ============ 背景音乐：唱片旋转 + 音符跳动 + 由强减弱 + 30 分钟自动停止 ============ */
