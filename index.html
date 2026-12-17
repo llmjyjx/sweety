@@ -368,7 +368,6 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   var SB_URL = 'https://fzxkivnukfzgvvnzkksr.supabase.co';
   var SB_KEY = 'sb_publishable_0oHlsgkDR58D4jBhacm6AA_4XMYruVd';
   var SB_FN = SB_URL + '/functions/v1/activate';  // 写入经服务端代理（IP限流+条件激活）
-  var SB_TRACK = SB_URL + '/functions/v1/track';  // 访问上报：访问即激活 + 记录触碰（IP/省市/时间）
 
   var CAPS = ['安神颈枕 · 秦巴一夜','舒缓镇痛腰枕 · 以热熨寒'];
   var SHORT = { '1':'安神颈枕', '2':'舒缓镇痛腰枕' };
@@ -443,32 +442,6 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
     }).catch(function(){ return { ok:false, limited:false }; });
   }
 
-  // ===== 访问上报（访问即激活）：带 id 打开页面即记一次触碰，服务端返回权威激活时间 =====
-  // 每次打开页面/切换产品各记一次触碰；同一次页面会话内同一产品只上报一次，避免重复计数
-  var trackedIds = {};
-  function cloudTrack(id, cb){
-    try {
-      fetch(SB_TRACK, {
-        method:'POST',
-        headers: { 'Content-Type':'application/json' },
-        body: JSON.stringify({ id: id })
-      }).then(function(r){ return r.json().then(function(d){ return { status:r.status, data:d }; }); })
-        .then(function(res){
-          if (res.status === 200 && res.data && res.data.ok && res.data.activatedAt) {
-            cb({ ok:true, activatedAt:res.data.activatedAt, touches:res.data.touches, limited:!!res.data.limited });
-          } else {
-            cb({ ok:false });
-          }
-        })
-        .catch(function(){ cb({ ok:false }); });
-    } catch (e) { cb({ ok:false }); }
-  }
-  function cloudTrackOnce(id, cb){
-    if (trackedIds[id]) { if (cb) cb({ ok:true, cached:true }); return; }
-    trackedIds[id] = true;
-    cloudTrack(id, cb);
-  }
-
   // 用云端时间覆盖本地缓存，使后续同步 readStart() 读到权威值
   function adoptCloudTime(ts, id){
     if (!ts) return;
@@ -478,25 +451,24 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
       else writeStart(ts);
     } catch (e) {}
   }
-  // 访问即激活：打开页面/切换产品即上报一次触碰，服务端返回权威激活时间并渲染
-  // 切换产品时会重新调用，id 不匹配时丢弃过期回调
+  // 只读判断：打开页面/切换产品仅读取数据库，不写任何数据
+  //   ① 有记录且已激活 → 采用云端开始时间倒计时
+  //   ② 无记录 / 有记录但未激活 → 显示「开始使用」按钮，等待点击
+  // 真正的「记录数据 + 标记开始时间」发生在用户点击开始（cloudActivateViaFn）
+  // 切换产品时重新读取，id 不匹配时丢弃过期回调
   function syncCloud(){
     if (!SACHET_ID) return;
     var id = cloudId();
-    cloudTrackOnce(id, function(t){
+    cloudGet(function(d){
       if (id !== cloudId()) return;          // 产品已切换，丢弃过期结果
-      if (!t.ok) {                           // 上报失败时降级为只读云端
-        cloudGet(function(d){
-          if (id !== cloudId()) return;
-          if (!d.ok) return;
-          if (d.activatedAt) { adoptCloudTime(d.activatedAt, id); render(); }
-          else { render(); }
-        }, id);
-        return;
+      if (!d.ok) return;                     // 云端不可用，保持本地逻辑
+      if (d.activatedAt) { adoptCloudTime(d.activatedAt, id); render(); }
+      else {
+        // 数据库未激活：清除可能残留的旧云端缓存，确保显示「开始使用」
+        try { window.localStorage.removeItem('xn_cloud_' + id); } catch (e) {}
+        render();
       }
-      if (t.activatedAt) { adoptCloudTime(t.activatedAt, id); render(); }
-      else { render(); }
-    });
+    }, id);
   }
 
   function showToast(msg){
