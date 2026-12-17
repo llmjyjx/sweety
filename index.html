@@ -334,8 +334,10 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
     if (!m) return '';
     var raw;
     try { raw = decodeURIComponent(m[1]); } catch (e) { return ''; }
-    // 基础编号限制：1~200 位，仅允许字母数字下划线和连字符；超长/非法则忽略（降级本地逻辑）
-    if (!/^[\w-]{1,200}$/.test(raw)) return '';
+    // 合法 ID：1~200 个字符（中文/符号等任意字符均可）；超过 200 视为非法，降级本地逻辑
+    var len;
+    try { len = Array.from(raw).length; } catch (e) { len = raw.length; }
+    if (len < 1 || len > 200) return '';
     return raw;
   })();
   var SB_URL = 'https://fzxkivnukfzgvvnzkksr.supabase.co';
