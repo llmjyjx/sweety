@@ -329,7 +329,15 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
      - 网址带 ?id=香囊编号 时启用：激活时间存云端，所有人扫码共享同一个起点
      - 同一 id 下颈枕(_p1)与腰枕(_p2)各存一条记录，互不影响
      - 无 id 时自动降级为原来的本地 localStorage 逻辑，不影响直接访问 */
-  var SACHET_ID = (function(){ var m = location.search.match(/[?&]id=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; })();
+  var SACHET_ID = (function(){
+    var m = location.search.match(/[?&]id=([^&]+)/);
+    if (!m) return '';
+    var raw;
+    try { raw = decodeURIComponent(m[1]); } catch (e) { return ''; }
+    // 基础编号限制：1~200 位，仅允许字母数字下划线和连字符；超长/非法则忽略（降级本地逻辑）
+    if (!/^[\w-]{1,200}$/.test(raw)) return '';
+    return raw;
+  })();
   var SB_URL = 'https://fzxkivnukfzgvvnzkksr.supabase.co';
   var SB_KEY = 'sb_publishable_0oHlsgkDR58D4jBhacm6AA_4XMYruVd';
   var SB_FN = SB_URL + '/functions/v1/activate';  // 写入经服务端代理（IP限流+条件激活）
