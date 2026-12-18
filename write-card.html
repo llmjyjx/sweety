@@ -33,6 +33,10 @@
   .item .id{font-weight:600;width:90px;flex:none}
   .item .url{color:var(--mut);font-family:ui-monospace,Menlo,Consolas,monospace;flex:1;word-break:break-all;font-size:12px}
   .item .cp{border:0;background:none;color:var(--brand);padding:2px 6px;flex:none}
+  .item.dup{background:#fff1f1}
+  .item.dup .id{color:var(--danger)}
+  .item.dup .id::after{content:' 重复';font-size:11px;font-weight:400}
+  .dupwarn{color:var(--danger);font-weight:600}
   .stat{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
   .stat b{color:var(--ink)}
   .nfc-box{border:1px dashed var(--brand);background:#f5f8ff;border-radius:10px;padding:16px;margin-top:14px}
@@ -126,7 +130,7 @@
     var prefix=$('prefix').value.trim();
     $('list').innerHTML='';
     items.forEach(function(it,i){
-      var div=document.createElement('div');div.className='item';
+      var div=document.createElement('div');div.className='item'+(it.dup?' dup':'');
       var idx=document.createElement('span');idx.className='idx';idx.textContent=(i+1)+'.';
       var id=document.createElement('span');id.className='id';id.textContent=it.id;
       var url=document.createElement('span');url.className='url';url.textContent=it.url;
@@ -144,8 +148,16 @@
   function generate(){
     var prefix=$('prefix').value.trim();
     var ids=buildIds();
-    items=ids.map(function(id){return {id:id,url:prefix+encodeURIComponent(id)};});
-    render();toast('已生成 '+items.length+' 条链接');
+    // 唯一性校验：重复 ID 标红，保证每张卡编号唯一
+    var seen={},dupCount=0;
+    items=ids.map(function(id){
+      var dup=!!seen[id];
+      if(dup)dupCount++; else seen[id]=1;
+      return {id:id,url:prefix+encodeURIComponent(id),dup:dup};
+    });
+    render();
+    if(dupCount){toast('警告：有 '+dupCount+' 个重复编号（已标红），请修改后再写卡！');}
+    else{toast('已生成 '+items.length+' 条链接，编号全部唯一 ✓');}
   }
   function copy(txt){
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('已复制');},fallback);}
