@@ -244,20 +244,16 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   <!--pnid:6MbdgVAPP0iWnOuDxtFgKJ--><!-- 第一行 -->
   <header data-page-node-id="Tn8dgwdxYWWB7j1ETR5hZ8" class="topbar">
     <div data-page-node-id="5EaFjhlOvozPOFSKXVX9mO" class="logo"><img data-page-node-id="DJW9rmMC9403sDbVriSVbr" alt="光雾杏林品牌标识" height="968" src="https://workbuddy-space-static.codebuddy.work/image/zLxT4LddMLNQP4eQmUf34h.jpg" width="900"></div>
-    <h1 data-page-node-id="sGQgtnnZVNqXjsNJkQ30Ql" class="top-title"><span data-page-node-id="azJyD5ndY4xXYRXYtAiYp7" id="topTitle"><!--pnid:6iOsVjaWv7qpdC95lQpPmq-->助眠枕</span></h1>
+    <h1 data-page-node-id="sGQgtnnZVNqXjsNJkQ30Ql" class="top-title"><span data-page-node-id="azJyD5ndY4xXYRXYtAiYp7" id="topTitle"><!--pnid:6iOsVjaWv7qpdC95lQpPmq-->南江县中医医院</span></h1>
     <div data-page-node-id="qmoursglinYkrMRs4TjvQv" class="music-wrap" id="musicWrap">
       <button data-page-node-id="kL6HOs0ofDIw7DaUTimfS2" aria-label="播放背景音乐" class="disc-btn paused" id="discBtn" title="播放背景音乐"><span data-page-node-id="FC2PFms2eCF1MDzmpzRSht" class="disc"></span><span data-page-node-id="Vta2mkuZvvwnw73SckOCXU" aria-hidden="true" class="pp-icon" id="ppIcon"></span></button>
       <span data-page-node-id="zOqrjaIOY1uuZ6VjIQwExl" aria-hidden="true" class="notes"><i data-page-node-id="XxrKN2zeKiJUIZdyinZ59N"><!--pnid:0Vk8WPW0Ry8f0Qd1WZpEb2-->♪</i><i data-page-node-id="qIBkDmx8VFM3LCSgS8BXtN"><!--pnid:2fMBzd4FWC8y97TZH5NUd4-->♫</i><i data-page-node-id="zoStCvHC1tAEempovEPygE"><!--pnid:HrZhw8Rplu2B5epMfTS1vh-->♪</i></span>
     </div>
-    <div data-page-node-id="fI22PYmLqcGbhcqZO4rvxM" class="logo-sub"><!--pnid:IoGPKfJ3bCD1cYG59sFx6k-->NFC 感应 · 香氛密钥</div>
+    <div data-page-node-id="fI22PYmLqcGbhcqZO4rvxM" class="logo-sub"><!--pnid:IoGPKfJ3bCD1cYG59sFx6k-->文化支持 · 守护好眠</div>
   </header>
 
   <!--pnid:0434u7LU9KsEzdcBQTGIrU--><!-- 宣传重点：南江 · 祝你好梦 -->
   <section data-page-node-id="9zu5sYv6A9tKCvd3LrsVMh" aria-label="产地与品牌" class="card brand-card">
-    <div class="brand-title">
-      <span class="brand-title-badge">文化支持</span>
-      <h1 class="brand-title-name">南江县中医医院</h1>
-    </div>
     <div data-page-node-id="HYuUdUqfqLiZIubsdggLNB" class="eyebrow"><!--pnid:WxW8yT6f3vmfvZuYwo6fUJ-->来自南江 · 一份好眠的心意</div>
     <div class="wish-hero">
       <div class="wish-main">祝你好梦</div>
@@ -513,7 +509,7 @@ p{font-size:14px;line-height:1.95;color:#6F585D;margin:0 0 10px}
   var bodies = document.querySelectorAll('.p-body');
   function selectProduct(n){
     current = '' + n;
-    $('topTitle').textContent = SHORT[current];
+    // 顶部标题固定为「南江县中医医院」，不随产品切换
     for (var i = 0; i < switchBtns.length; i++) {
       switchBtns[i].classList.toggle('is-active', switchBtns[i].getAttribute('data-p') === current);
     }
