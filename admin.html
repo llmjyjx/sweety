@@ -206,8 +206,8 @@ td.dim{color:var(--muted)}
                 <option value="">全部分类</option>
                 <option value="香囊">香囊</option>
                 <option value="药枕">药枕</option>
+                <option value="助眠枕">助眠枕</option>
                 <option value="助眠香囊">助眠香囊</option>
-                <option value="助眠腰枕">助眠腰枕</option>
               </select>
             </div>
             <div class="field"><label>时间</label>
@@ -304,8 +304,8 @@ function fmt(ms){
   }catch(e){return '—';}
 }
 function catTag(c){
-  if(c==='助眠香囊')return '<span class="tag p1">助眠香囊</span>';
-  if(c==='助眠腰枕')return '<span class="tag p2">助眠腰枕</span>';
+  if(c==='助眠枕')return '<span class="tag p1">助眠枕</span>';
+  if(c==='助眠香囊')return '<span class="tag p2">助眠香囊</span>';
   if(c==='香囊')return '<span class="tag sachet">香囊</span>';
   return '<span class="tag">'+esc(c)+'</span>';
 }
