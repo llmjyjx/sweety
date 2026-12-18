@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFC 写卡工具 · 一物一码</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1f2733;--mut:#6b7688;--line:#e3e8ef;--brand:#2f6fed;--ok:#16a34a;--warn:#b45309;--danger:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:20px}
+  .wrap{max-width:920px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .lead{color:var(--mut);font-size:13px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{display:inline-flex;width:22px;height:22px;border-radius:6px;background:var(--brand);color:#fff;font-size:12px;align-items:center;justify-content:center}
+  label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+  input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  textarea{min-height:96px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--brand);color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.primary:hover{opacity:.9;color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px}
+  .list{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:340px;overflow-y:auto}
+  .item{display:flex;align-items:center;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line);font-size:13px}
+  .item:last-child{border-bottom:0}
+  .item .idx{color:var(--mut);width:34px;flex:none;font-variant-numeric:tabular-nums}
+  .item .id{font-weight:600;width:90px;flex:none}
+  .item .url{color:var(--mut);font-family:ui-monospace,Menlo,Consolas,monospace;flex:1;word-break:break-all;font-size:12px}
+  .item .cp{border:0;background:none;color:var(--brand);padding:2px 6px;flex:none}
+  .stat{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+  .stat b{color:var(--ink)}
+  .nfc-box{border:1px dashed var(--brand);background:#f5f8ff;border-radius:10px;padding:16px;margin-top:14px}
+  .nfc-box .cur{font-size:13px;margin-bottom:10px}
+  .nfc-box .cur b{font-size:16px;color:var(--brand)}
+  .nfc-box .big{font-size:15px;padding:14px;margin:8px 0}
+  .flag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;margin-left:8px}
+  .flag.on{background:#e7f7ed;color:var(--ok)}
+  .flag.off{background:#fdf1e3;color:var(--warn)}
+  .steps{font-size:13px;color:var(--mut);padding-left:20px}
+  .steps li{margin:5px 0}
+  code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:12px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2733;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NFC 写卡工具 · 一物一码</h1>
+  <p class="lead">固定前缀 + 逐卡编号 → 生成带 <code>?id=</code> 的网址。支持批量复制、导出 CSV、安卓手机在线直接写卡。</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>配置编号</h2>
+    <label>固定前缀地址（所有卡相同）</label>
+    <input id="prefix" value="https://llmjyjx.github.io/sweet/?id=" >
+    <div class="row3">
+      <div>
+        <label>编号前缀</label>
+        <input id="numPrefix" value="A" placeholder="如 A">
+      </div>
+      <div>
+        <label>起始序号</label>
+        <input id="start" type="number" value="1" min="0">
+      </div>
+      <div>
+        <label>生成数量</label>
+        <input id="count" type="number" value="20" min="1" max="1000">
+      </div>
+    </div>
+    <label>或者：直接粘贴编号清单（每行一个，优先于上面的序号规则）</label>
+    <textarea id="custom" placeholder="留空则使用上面的序号规则。例如：&#10;K7M2P9&#10;寝室101&#10;B002"></textarea>
+    <div class="btns">
+      <button class="primary" id="genBtn">生成链接列表</button>
+      <button id="copyAllBtn">复制全部</button>
+      <button id="csvBtn">导出 CSV（写卡器用）</button>
+    </div>
+    <div class="stat" id="stat" style="display:none">共 <b id="total">0</b> 张卡 · 编号从 <b id="from">—</b> 到 <b id="to">—</b></div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>写入卡片
+      <span id="nfcFlag" class="flag off">检测中…</span>
+    </h2>
+    <p class="hint" style="margin-top:0">三种写卡方式，按需选一种：</p>
+    <ol class="steps">
+      <li><b>安卓手机 + Chrome（在线直写）</b>：用手机打开本页面，点下方「开始写卡」，按提示触碰卡片即可，写完自动跳到下一张。</li>
+      <li><b>iPhone / 其他手机</b>：安装 <b>NFC Tools</b> 或 iOS <b>快捷指令</b>，把上面列表里的网址逐条粘贴写入（iOS 网页无法直写 NFC）。</li>
+      <li><b>电脑写卡器</b>：点「导出 CSV」，把带编号的网址清单导入你的写卡软件批量写入。</li>
+    </ol>
+
+    <div class="nfc-box" id="nfcBox" style="display:none">
+      <div class="cur">当前第 <b id="curIdx">1</b> / <span id="curTotal">0</span> 张 · 编号 <b id="curId">—</b></div>
+      <input class="big" id="curUrl" readonly>
+      <div class="btns">
+        <button class="primary" id="writeBtn">开始写卡（触碰卡片）</button>
+        <button id="skipBtn">跳过这张</button>
+      </div>
+      <div class="hint" id="nfcMsg">需 HTTPS 环境；iPhone Safari 不支持网页写卡。</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var items=[];
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1800);}
+  function buildIds(){
+    var custom=$('custom').value.trim();
+    if(custom){return custom.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);}
+    var p=$('numPrefix').value.trim();
+    var s=parseInt($('start').value,10)||0;
+    var c=Math.max(1,Math.min(1000,parseInt($('count').value,10)||1));
+    var w=String(s+c-1).length;
+    var arr=[];for(var i=0;i<c;i++){var n=String(s+i);while(n.length<w)n='0'+n;arr.push(p+n);}
+    return arr;
+  }
+  function render(){
+    var prefix=$('prefix').value.trim();
+    $('list').innerHTML='';
+    items.forEach(function(it,i){
+      var div=document.createElement('div');div.className='item';
+      var idx=document.createElement('span');idx.className='idx';idx.textContent=(i+1)+'.';
+      var id=document.createElement('span');id.className='id';id.textContent=it.id;
+      var url=document.createElement('span');url.className='url';url.textContent=it.url;
+      var cp=document.createElement('button');cp.className='cp';cp.textContent='复制';
+      cp.onclick=function(){copy(it.url);};
+      div.appendChild(idx);div.appendChild(id);div.appendChild(url);div.appendChild(cp);
+      $('list').appendChild(div);
+    });
+    $('stat').style.display=items.length?'flex':'none';
+    $('total').textContent=items.length;
+    $('from').textContent=items.length?items[0].id:'—';
+    $('to').textContent=items.length?items[items.length-1].id:'—';
+    cur=0;updateCur();
+  }
+  function generate(){
+    var prefix=$('prefix').value.trim();
+    var ids=buildIds();
+    items=ids.map(function(id){return {id:id,url:prefix+encodeURIComponent(id)};});
+    render();toast('已生成 '+items.length+' 条链接');
+  }
+  function copy(txt){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('已复制');},fallback);}
+    else fallback();
+    function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制');}catch(e){toast('复制失败，请手动选择');}document.body.removeChild(ta);}
+  }
+  function csv(){
+    if(!items.length){toast('请先生成链接');return;}
+    var lines=['编号,网址'];
+    items.forEach(function(it){lines.push('"'+it.id.replace(/"/g,'""')+'","'+it.url.replace(/"/g,'""')+'"');});
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nfc-cards.csv';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast('已导出 CSV');
+  }
+
+  var cur=0, writing=false;
+  function updateCur(){
+    $('curTotal').textContent=items.length;
+    if(!items.length){$('curIdx').textContent='0';$('curId').textContent='—';$('curUrl').value='';return;}
+    if(cur>=items.length)cur=0;
+    $('curIdx').textContent=(cur+1);
+    $('curId').textContent=items[cur].id;
+    $('curUrl').value=items[cur].url;
+  }
+
+  // Web NFC 支持检测
+  var ndefSupported=('NDEFReader' in window) && window.isSecureContext;
+  var flag=$('nfcFlag');
+  if(ndefSupported){flag.textContent='可在线写卡';flag.className='flag on';$('nfcBox').style.display='block';}
+  else{flag.textContent='请用手机App/写卡器';flag.className='flag off';$('nfcBox').style.display='none';}
+
+  async function writeNFC(){
+    if(!items.length){toast('请先生成链接');return;}
+    if(writing)return;
+    writing=true;var btn=$('writeBtn');btn.disabled=true;
+    var msg=$('nfcMsg');msg.textContent='请把手机贴近 NFC 卡片…';
+    try{
+      var ndef=new NDEFReader();
+      await ndef.write(items[cur].url);
+      msg.textContent='✓ 写入成功：'+items[cur].id;
+      toast('写入成功，请贴下一张');
+      cur++;if(cur>=items.length){cur=0;msg.textContent='✓ 全部写完，已回到第 1 张';}
+      updateCur();
+    }catch(err){
+      msg.textContent='写入失败：'+(err&&err.name?err.name:'请重试')+'。保持贴近直到提示成功。';
+    }finally{writing=false;btn.disabled=false;}
+  }
+
+  $('genBtn').onclick=generate;
+  $('copyAllBtn').onclick=function(){if(!items.length){toast('请先生成链接');return;}copy(items.map(function(i){return i.url;}).join('\n'));};
+  $('csvBtn').onclick=csv;
+  $('writeBtn').onclick=writeNFC;
+  $('skipBtn').onclick=function(){if(!items.length)return;cur++;if(cur>=items.length)cur=0;updateCur();};
+})();
+</script>
+</body>
+</html>
