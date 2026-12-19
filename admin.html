@@ -397,6 +397,7 @@ var D={id:'',page:1,size:20};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(ms){
+  if(typeof ms==='string'){var t=Date.parse(ms);if(!isNaN(t))ms=t;}
   if(!ms||ms<=0)return '—';
   try{var d=new Date(ms+8*3600*1000),p=function(n){return n<10?'0'+n:''+n;};
     return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
@@ -682,10 +683,17 @@ function renderUsers(list){
   if(!list.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:38px;color:var(--muted)">暂无管理员</td></tr>';return;}
   var opts=ROLES.map(function(r){return {v:r.code,t:r.name};});
   list.forEach(function(u){
+    var prot=!!u.protected;
     var perm=u.isSuper?'<span class="tag super">全部权限</span>':'<span class="tag">仅查看</span>';
     var typeTag=u.isSuper?'<span class="tag super">超管</span>':'<span class="tag">'+esc(u.roleName)+'</span>';
-    var roleSel='<select data-role="'+esc(u.username)+'" style="border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:12px;outline:none">'
-      +opts.map(function(o){return '<option value="'+esc(o.v)+'"'+(o.v===u.role?' selected':'')+'>'+esc(o.t)+'</option>';}).join('')+'</select>';
+    var act;
+    if(prot){
+      act='<span class="tag builtin">系统内置 · 不可修改</span>';
+    }else{
+      var roleSel='<select data-role="'+esc(u.username)+'" style="border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:12px;outline:none">'
+        +opts.map(function(o){return '<option value="'+esc(o.v)+'"'+(o.v===u.role?' selected':'')+'>'+esc(o.t)+'</option>';}).join('')+'</select>';
+      act=roleSel+'<span class="link del" data-udel="'+esc(u.username)+'">删除</span>';
+    }
     var tr=document.createElement('tr');
     tr.innerHTML=
       '<td class="room">'+esc(u.username)+(u.username===cred.user?' <span class="dim" style="font-size:11px">(我)</span>':'')+'</td>'+
@@ -693,7 +701,7 @@ function renderUsers(list){
       '<td>'+typeTag+'</td>'+
       '<td>'+perm+'</td>'+
       '<td class="dim">'+fmt(u.createdAt)+'</td>'+
-      '<td>'+roleSel+'<span class="link del" data-udel="'+esc(u.username)+'">删除</span></td>';
+      '<td>'+act+'</td>';
     tb.appendChild(tr);
   });
   Array.prototype.forEach.call(tb.querySelectorAll('select[data-role]'),function(sel){
