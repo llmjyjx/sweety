@@ -110,6 +110,22 @@ td.dim{color:var(--muted)}
 .tap-count{font-weight:600}
 .link{color:var(--brand);cursor:pointer;font-size:12px}
 .link:hover{text-decoration:underline}
+.link.del{color:var(--danger);margin-left:12px}
+.link.del:hover{text-decoration:underline}
+
+/* 确认弹窗 */
+.mask{position:fixed;inset:0;background:rgba(20,28,38,.5);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{width:420px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.3);padding:26px 26px 22px}
+.modal h3{margin:0;font-size:17px;display:flex;align-items:center;gap:9px}
+.modal h3 .ic{width:30px;height:30px;border-radius:50%;background:rgba(192,86,86,.12);color:var(--danger);display:grid;place-items:center;font-size:17px;font-weight:700}
+.modal .msg{font-size:13.5px;color:#59636F;line-height:1.8;margin:16px 0 4px}
+.modal .msg b{color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace}
+.modal .warnbox{margin-top:14px;background:#FBF3F3;border:1px solid #F1DADA;color:#A45353;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.modal .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn-danger:hover{background:#A94545;border-color:#A94545;color:#fff}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#26313D;color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* 分页 */
 .pager{padding:14px 20px;border-top:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -256,6 +272,8 @@ td.dim{color:var(--muted)}
         <div class="detail-head">
           <button class="btn btn-sm back" id="backBtn">‹ 返回列表</button>
           <h2>设备详情</h2>
+          <span style="flex:1"></span>
+          <button class="btn btn-sm btn-danger" id="delDetailBtn">删除设备</button>
         </div>
         <div class="dev-grid" id="devGrid"></div>
         <div class="card">
@@ -285,9 +303,24 @@ td.dim{color:var(--muted)}
   </div>
 </div>
 
+<!-- ============ 删除确认弹窗 ============ -->
+<div class="mask" id="delMask" hidden>
+  <div class="modal">
+    <h3><span class="ic">!</span>确认删除设备</h3>
+    <div class="msg">即将删除设备 <b id="delName">—</b>，该操作不可撤销。</div>
+    <div class="warnbox">将同时删除该设备的全部触碰记录，删除后数据无法恢复，请确认无误。</div>
+    <div class="acts">
+      <button class="btn" id="delCancelBtn">取消</button>
+      <button class="btn btn-danger" id="delOkBtn">确认删除</button>
+    </div>
+  </div>
+</div>
+<div id="delToast" class="toast"></div>
+
 <script>
 var RPC_LIST='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/admin_list_v2';
 var RPC_DETAIL='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/admin_detail';
+var RPC_DELETE='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/admin_delete';
 var PUB='sb_publishable_0oHlsgkDR58D4jBhacm6AA_4XMYruVd';
 
 var cred=null;
@@ -378,11 +411,17 @@ function renderRows(list){
       '<td class="dim">'+fmt(x.activatedAt)+'</td>'+
       '<td>'+remain+' 天 '+st+'</td>'+
       '<td class="tap-count">'+(x.touches||0)+'</td>'+
-      '<td><span class="link" data-id="'+esc(x.id)+'">详情</span></td>';
+      '<td><span class="link" data-id="'+esc(x.id)+'">详情</span>'+
+      '<span class="link del" data-del="'+esc(x.id)+'" data-name="'+esc(x.room)+'">删除</span></td>';
     tb.appendChild(tr);
   });
-  Array.prototype.forEach.call(tb.querySelectorAll('.link'),function(el){
+  Array.prototype.forEach.call(tb.querySelectorAll('.link[data-id]'),function(el){
     el.addEventListener('click',function(){openDetail(el.getAttribute('data-id'));});
+  });
+  Array.prototype.forEach.call(tb.querySelectorAll('.link[data-del]'),function(el){
+    el.addEventListener('click',function(){
+      askDelete(el.getAttribute('data-del'), el.getAttribute('data-name'));
+    });
   });
 }
 function renderPager(total){
@@ -474,6 +513,40 @@ function renderTouchPager(total){
   $('touchPager').hidden=false;
 }
 
+/* ===== 删除 ===== */
+var pendingDel={id:'',name:'',fromDetail:false};
+function askDelete(id,name,fromDetail){
+  if(!cred)return;
+  pendingDel={id:id,name:name||id,fromDetail:!!fromDetail};
+  $('delName').textContent=pendingDel.name;
+  $('delMask').hidden=false;
+}
+function closeDel(){$('delMask').hidden=true;pendingDel={id:'',name:'',fromDetail:false};}
+function confirmDelete(){
+  if(!pendingDel.id||!cred)return;
+  var btn=$('delOkBtn');btn.disabled=true;btn.textContent='删除中…';
+  post(RPC_DELETE,{p_user:cred.user,p_pass:cred.pass,p_id:pendingDel.id})
+    .then(function(res){
+      if(res.status===200&&res.data&&res.data.ok){
+        var wasDetail=pendingDel.fromDetail, delName=pendingDel.name;
+        closeDel();
+        if(wasDetail){backList();loadList();}
+        else{loadList();}
+        showBubbleToast('已删除设备：'+delName);
+      }else{
+        closeDel();
+        showBubbleToast((res.data&&res.data.error)||'删除失败，请重试');
+      }
+    })
+    .catch(function(){closeDel();showBubbleToast('网络异常，删除失败');})
+    .finally(function(){btn.disabled=false;btn.textContent='确认删除';});
+}
+function showBubbleToast(msg){
+  var t=$('delToast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  window.setTimeout(function(){t.classList.remove('show');},3200);
+}
+
 /* ===== 事件绑定 ===== */
 $('loginBtn').addEventListener('click',doLogin);
 $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
@@ -499,6 +572,14 @@ Array.prototype.forEach.call(document.querySelectorAll('th.sortable'),function(t
 });
 $('pageSize').addEventListener('change',function(){S.size=parseInt(this.value,10)||20;S.page=1;loadList();});
 $('touchPageSize').addEventListener('change',function(){D.size=parseInt(this.value,10)||20;D.page=1;loadDetail();});
+$('delCancelBtn').addEventListener('click',closeDel);
+$('delOkBtn').addEventListener('click',confirmDelete);
+$('delMask').addEventListener('click',function(e){if(e.target===this)closeDel();});
+$('delDetailBtn').addEventListener('click',function(){
+  if(!D.id)return;
+  var name=$('devGrid').querySelector('.dev-item .v');
+  askDelete(D.id, name?name.textContent:D.id, true);
+});
 
 updateArrows();
 if(cred){$('sideUser').textContent=cred.user;showAdmin();loadList();}else{showLogin();}
