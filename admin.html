@@ -47,20 +47,20 @@ button,input,select{font-family:inherit}
 .nav-item svg{width:17px;height:17px;fill:currentColor;opacity:.8}
 .nav-item.active{background:rgba(44,110,88,.2);color:#fff;border-left-color:#4FB08B}
 .nav-item:hover{color:#fff}
-.side .foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#7E8B99}
-.side .foot .u{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.side .foot .u .who{display:flex;flex-direction:column;gap:2px;min-width:0}
-.side .foot .u .who b{color:#C7D0DA;font-weight:600}
-.side .foot .u .who .role{color:#6FD0A8;font-size:11px}
-.side .foot button{background:none;border:0;color:#9FB0C0;cursor:pointer;font-size:12px;white-space:nowrap}
-.side .foot button:hover{color:#fff}
-
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;flex:none}
 .topbar .crumb{font-size:13px;color:var(--muted)}
 .topbar .crumb b{color:var(--text);font-weight:600}
 .topbar .tools{display:flex;align-items:center;gap:12px}
 .topbar .tools .rolechip{font-size:12px;color:var(--brand);background:rgba(44,110,88,.1);padding:5px 11px;border-radius:14px}
+/* 右上角账号区 */
+.userbar{display:flex;align-items:center;gap:10px;padding-left:16px;margin-left:2px;border-left:1px solid var(--line)}
+.userbar .avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.userbar .who{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.userbar .who .nm{font-size:13px;font-weight:600;color:var(--text)}
+.userbar .who .rl{font-size:11px;color:var(--muted)}
+.userbar .logout{background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:12px;padding:6px 11px;border-radius:7px;white-space:nowrap}
+.userbar .logout:hover{border-color:var(--danger);color:var(--danger)}
 .content{padding:24px 26px 40px;overflow:auto;flex:1}
 
 /* 统计卡 */
@@ -166,7 +166,8 @@ td.dim{color:var(--muted)}
 .dev-item .v.small{font-size:13px;font-weight:500}
 .touch th,.touch td{padding:10px 16px}
 @media(max-width:760px){
-  .side{width:64px}.side .brand .t,.side .brand .s,.side .group,.nav-item span,.side .foot .u span{display:none}
+  .side{width:64px}.side .brand .t,.side .brand .s,.side .group,.nav-item span{display:none}
+  .userbar .who,.userbar .rolechip{display:none}
   .nav-item{justify-content:center;padding:12px 0}.side .brand{justify-content:center;padding:18px 0}
   .stats{grid-template-columns:1fr}.dev-grid{grid-template-columns:repeat(2,1fr)}
   .content{padding:16px}.topbar{padding:0 16px}
@@ -216,18 +217,20 @@ td.dim{color:var(--muted)}
         </div>
       </div>
     </nav>
-    <div class="foot">
-      <div class="u">
-        <div class="who"><span>管理员 · <b id="sideUser">admin</b></span><span class="role" id="sideRole"></span></div>
-        <button id="logoutBtn">退出</button>
-      </div>
-    </div>
   </aside>
 
   <div class="main">
     <div class="topbar">
       <div class="crumb">工作台 / <b id="crumb">激活设备列表</b></div>
-      <div class="tools"><span class="rolechip" id="roleChip" hidden></span><button class="btn btn-sm" id="refreshBtn">刷新</button></div>
+      <div class="tools">
+        <button class="btn btn-sm" id="refreshBtn">刷新</button>
+        <div class="userbar">
+          <div class="avatar" id="userAvatar">A</div>
+          <div class="who"><span class="nm" id="sideUser">admin</span><span class="rl" id="sideRole"></span></div>
+          <span class="rolechip" id="roleChip" hidden></span>
+          <button class="logout" id="logoutBtn">退出</button>
+        </div>
+      </div>
     </div>
 
     <div class="content">
@@ -464,10 +467,12 @@ function showAdmin(){$('loginView').hidden=true;$('adminView').hidden=false;}
 function applyPerm(){
   var sup=isSuper();
   $('sysGroup').hidden=!sup;
-  $('sideUser').textContent=cred?cred.user:'admin';
-  $('sideRole').textContent=cred?(cred.roleName||''):'';
+  var uname=cred?cred.user:'admin';
+  $('sideUser').textContent=uname;
+  $('sideRole').textContent=cred?(cred.roleName||'未登录'):'未登录';
+  $('userAvatar').textContent=uname?uname.charAt(0).toUpperCase():'A';
   $('roleChip').hidden=!cred;
-  if(cred)$('roleChip').textContent=(cred.roleName||'')+(sup?' · 全部权限':' · 仅查看');
+  if(cred)$('roleChip').textContent=sup?'全部权限':'仅查看';
   $('delDetailBtn').hidden=!sup;
 }
 function doLogin(){
