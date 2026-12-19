@@ -43,18 +43,24 @@ button,input,select{font-family:inherit}
 .side .brand .s{font-size:10px;color:#7E8B99;letter-spacing:.14em;margin-top:2px}
 .side nav{padding:14px 0;flex:1}
 .side .group{font-size:10px;letter-spacing:.18em;color:#66727F;padding:0 22px;margin:14px 0 8px}
-.nav-item{display:flex;align-items:center;gap:11px;padding:11px 22px;font-size:14px;color:#AEB9C5;border-left:3px solid transparent;transition:.15s}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 22px;font-size:14px;color:#AEB9C5;border-left:3px solid transparent;transition:.15s;cursor:pointer}
 .nav-item svg{width:17px;height:17px;fill:currentColor;opacity:.8}
 .nav-item.active{background:rgba(44,110,88,.2);color:#fff;border-left-color:#4FB08B}
+.nav-item:hover{color:#fff}
 .side .foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#7E8B99}
-.side .foot .u{display:flex;align-items:center;justify-content:space-between}
-.side .foot button{background:none;border:0;color:#9FB0C0;cursor:pointer;font-size:12px}
+.side .foot .u{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side .foot .u .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.side .foot .u .who b{color:#C7D0DA;font-weight:600}
+.side .foot .u .who .role{color:#6FD0A8;font-size:11px}
+.side .foot button{background:none;border:0;color:#9FB0C0;cursor:pointer;font-size:12px;white-space:nowrap}
 .side .foot button:hover{color:#fff}
 
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;flex:none}
 .topbar .crumb{font-size:13px;color:var(--muted)}
 .topbar .crumb b{color:var(--text);font-weight:600}
+.topbar .tools{display:flex;align-items:center;gap:12px}
+.topbar .tools .rolechip{font-size:12px;color:var(--brand);background:rgba(44,110,88,.1);padding:5px 11px;border-radius:14px}
 .content{padding:24px 26px 40px;overflow:auto;flex:1}
 
 /* 统计卡 */
@@ -103,6 +109,9 @@ td.dim{color:var(--muted)}
 .tag.p1{background:rgba(60,124,106,.12);color:var(--p1)}
 .tag.p2{background:rgba(74,108,155,.12);color:var(--p2)}
 .tag.sachet{background:rgba(176,132,70,.13);color:var(--sachet)}
+.tag.super{background:rgba(192,86,86,.12);color:var(--danger)}
+.tag.builtin{background:rgba(140,150,160,.14);color:#6B7784}
+.tag.custom{background:rgba(44,110,88,.12);color:var(--brand)}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12px}
 .st .dot{width:6px;height:6px;border-radius:50%}
 .st.ok{color:var(--ok)} .st.ok .dot{background:var(--ok)}
@@ -113,14 +122,17 @@ td.dim{color:var(--muted)}
 .link.del{color:var(--danger);margin-left:12px}
 .link.del:hover{text-decoration:underline}
 
-/* 确认弹窗 */
+/* 弹窗 */
 .mask{position:fixed;inset:0;background:rgba(20,28,38,.5);display:grid;place-items:center;z-index:50;padding:20px}
-.modal{width:420px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.3);padding:26px 26px 22px}
+.modal{width:420px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.3);padding:26px 26px 22px;max-height:88vh;overflow:auto}
 .modal h3{margin:0;font-size:17px;display:flex;align-items:center;gap:9px}
 .modal h3 .ic{width:30px;height:30px;border-radius:50%;background:rgba(192,86,86,.12);color:var(--danger);display:grid;place-items:center;font-size:17px;font-weight:700}
 .modal .msg{font-size:13.5px;color:#59636F;line-height:1.8;margin:16px 0 4px}
 .modal .msg b{color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace}
 .modal .warnbox{margin-top:14px;background:#FBF3F3;border:1px solid #F1DADA;color:#A45353;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.modal label{display:block;font-size:12px;color:var(--muted);margin:15px 0 6px}
+.modal input,.modal select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;outline:none;font-size:14px;color:var(--text);background:#fff}
+.modal input:focus,.modal select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(44,110,88,.12)}
 .modal .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn-danger:hover{background:#A94545;border-color:#A94545;color:#fff}
@@ -188,20 +200,34 @@ td.dim{color:var(--muted)}
     </div>
     <nav>
       <div class="group">工作台</div>
-      <div class="nav-item active" id="navActivate">
+      <div class="nav-item active" id="navActivate" data-view="list">
         <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/></svg>
         <span>激活列表</span>
       </div>
+      <div id="sysGroup" hidden>
+        <div class="group">系统管理</div>
+        <div class="nav-item" id="navUsers" data-view="users">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 5v1h14v-1c0-3-3-5-7-5z"/></svg>
+          <span>管理员列表</span>
+        </div>
+        <div class="nav-item" id="navRoles" data-view="roles">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4zm0 2.2L6 7.1v4.9c0 3.8 2.5 6.6 6 7.8 3.5-1.2 6-4 6-7.8V7.1l-6-2.9z"/></svg>
+          <span>角色管理</span>
+        </div>
+      </div>
     </nav>
     <div class="foot">
-      <div class="u"><span>管理员 · <b id="sideUser">admin</b></span><button id="logoutBtn">退出</button></div>
+      <div class="u">
+        <div class="who"><span>管理员 · <b id="sideUser">admin</b></span><span class="role" id="sideRole"></span></div>
+        <button id="logoutBtn">退出</button>
+      </div>
     </div>
   </aside>
 
   <div class="main">
     <div class="topbar">
       <div class="crumb">工作台 / <b id="crumb">激活设备列表</b></div>
-      <div class="tools"><button class="btn btn-sm" id="refreshBtn">刷新</button></div>
+      <div class="tools"><span class="rolechip" id="roleChip" hidden></span><button class="btn btn-sm" id="refreshBtn">刷新</button></div>
     </div>
 
     <div class="content">
@@ -299,31 +325,72 @@ td.dim{color:var(--muted)}
         </div>
       </div>
 
+      <!-- 管理员视图 -->
+      <div id="usersView" hidden>
+        <div class="card">
+          <div class="card-hd"><h2>管理员列表</h2><button class="btn btn-primary btn-sm" id="addUserBtn">+ 新增管理员</button></div>
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>账号</th><th>显示名称</th><th>角色</th><th>权限</th><th>创建时间</th><th>操作</th></tr></thead>
+              <tbody id="userBody"></tbody>
+            </table>
+          </div>
+          <div class="state" id="userState"><div class="spin"></div>加载中…</div>
+        </div>
+      </div>
+
+      <!-- 角色视图 -->
+      <div id="rolesView" hidden>
+        <div class="card">
+          <div class="card-hd"><h2>角色管理</h2><button class="btn btn-primary btn-sm" id="addRoleBtn">+ 新增角色</button></div>
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>角色标识</th><th>角色名称</th><th>类型</th><th>用户数</th><th>操作</th></tr></thead>
+              <tbody id="roleBody"></tbody>
+            </table>
+          </div>
+          <div class="state" id="roleState"><div class="spin"></div>加载中…</div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:14px 2px 0;line-height:1.7">说明：超级管理员（内置）拥有全部权限；其余角色均为「仅查看」，只能查看激活设备列表与详情，不能删除设备、管理用户或角色。自定义角色可自由增删并分配给管理员。</p>
+      </div>
+
     </div>
   </div>
 </div>
 
-<!-- ============ 删除确认弹窗 ============ -->
-<div class="mask" id="delMask" hidden>
+<!-- ============ 通用弹窗 ============ -->
+<div class="mask" id="mMask" hidden>
   <div class="modal">
-    <h3><span class="ic">!</span>确认删除设备</h3>
-    <div class="msg">即将删除设备 <b id="delName">—</b>，该操作不可撤销。</div>
-    <div class="warnbox">将同时删除该设备的全部触碰记录，删除后数据无法恢复，请确认无误。</div>
+    <h3 id="mTitle">提示</h3>
+    <div id="mBody"></div>
     <div class="acts">
-      <button class="btn" id="delCancelBtn">取消</button>
-      <button class="btn btn-danger" id="delOkBtn">确认删除</button>
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn btn-primary" id="mOk">确定</button>
     </div>
   </div>
 </div>
 <div id="delToast" class="toast"></div>
 
 <script>
-var RPC_LIST='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/admin_list_v2';
-var RPC_DETAIL='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/admin_detail';
-var RPC_DELETE='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/admin_delete';
+var BASE='https://fzxkivnukfzgvvnzkksr.supabase.co/rest/v1/rpc/';
+var RPC_AUTH=BASE+'admin_auth';
+var RPC_LIST=BASE+'admin_list_v2';
+var RPC_DETAIL=BASE+'admin_detail';
+var RPC_DELETE=BASE+'admin_delete';
+var RPC_USER_LIST=BASE+'admin_user_list';
+var RPC_USER_ADD=BASE+'admin_user_add';
+var RPC_USER_DEL=BASE+'admin_user_del';
+var RPC_USER_ROLE=BASE+'admin_user_role';
+var RPC_ROLE_LIST=BASE+'admin_role_list';
+var RPC_ROLE_ADD=BASE+'admin_role_add';
+var RPC_ROLE_EDIT=BASE+'admin_role_edit';
+var RPC_ROLE_DEL=BASE+'admin_role_del';
 var PUB='sb_publishable_0oHlsgkDR58D4jBhacm6AA_4XMYruVd';
 
-var cred=null;
+var cred=null;          // {user,pass,isSuper,role,roleName,displayName}
+var CUR='list';         // 当前视图: list / detail / users / roles
+var ROLES=[];           // 角色缓存(超管)
+var modalCb=null;
 try{cred=JSON.parse(sessionStorage.getItem('adminCred')||'null');}catch(e){}
 var S={page:1,size:20,sort:'activated_at',dir:'desc',search:'',cat:'',dateField:'activated',from:'',to:''};
 var D={id:'',page:1,size:20};
@@ -344,34 +411,102 @@ function catTag(c){
 }
 function addr(p,c){var s=[p,c].filter(Boolean).join(' ');return s||'<span class="dim">—</span>';}
 function dateMs(v,endOfDay){if(!v)return 0;var t=Date.parse(v+(endOfDay?'T23:59:59+08:00':'T00:00:00+08:00'));return isNaN(t)?0:t;}
+function isSuper(){return !!(cred&&cred.isSuper);}
 
 function headers(){return {'Content-Type':'application/json','apikey':PUB,'Authorization':'Bearer '+PUB};}
 function post(url,body){
   return fetch(url,{method:'POST',headers:headers(),body:JSON.stringify(body)})
     .then(function(r){return r.json().then(function(d){return {status:r.status,data:d};});});
 }
+function showBubbleToast(msg){
+  var t=$('delToast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  window.setTimeout(function(){t.classList.remove('show');},3200);
+}
+
+/* ===== 通用弹窗 ===== */
+function openModal(title,bodyHtml,okText,danger,cb){
+  $('mTitle').textContent=title;
+  $('mBody').innerHTML=bodyHtml;
+  $('mOk').textContent=okText||'确定';
+  $('mOk').className='btn '+(danger?'btn-danger':'btn-primary');
+  modalCb=cb||null;
+  $('mMask').hidden=false;
+}
+function closeModal(){$('mMask').hidden=true;modalCb=null;}
+function openConfirm(cfg){
+  var body='<div class="msg">'+(cfg.msg||'')+'</div>'+(cfg.warn?'<div class="warnbox">'+cfg.warn+'</div>':'');
+  openModal(cfg.title,body,cfg.okText||'确认',cfg.danger!==false,cfg.onOk);
+}
+function openForm(cfg){
+  var h='';
+  cfg.fields.forEach(function(f){
+    h+='<label>'+esc(f.label)+'</label>';
+    var id='mf_'+f.key;
+    if(f.type==='select'){
+      h+='<select id="'+id+'">';
+      f.options.forEach(function(o){h+='<option value="'+esc(o.v)+'"'+(String(o.v)===String(f.value)?' selected':'')+'>'+esc(o.t)+'</option>';});
+      h+='</select>';
+    }else{
+      h+='<input id="'+id+'" type="'+(f.type||'text')+'" value="'+esc(f.value||'')+'" placeholder="'+esc(f.placeholder||'')+'" autocomplete="off">';
+    }
+  });
+  openModal(cfg.title,h,cfg.okText||'保存',false,function(){
+    var vals={};cfg.fields.forEach(function(f){vals[f.key]=$('mf_'+f.key).value;});
+    if(cfg.onSubmit(vals)===false)return;
+    closeModal();
+  });
+}
 
 /* ===== 登录 ===== */
 function showLogin(){$('loginView').hidden=false;$('adminView').hidden=true;}
 function showAdmin(){$('loginView').hidden=true;$('adminView').hidden=false;}
+function applyPerm(){
+  var sup=isSuper();
+  $('sysGroup').hidden=!sup;
+  $('sideUser').textContent=cred?cred.user:'admin';
+  $('sideRole').textContent=cred?(cred.roleName||''):'';
+  $('roleChip').hidden=!cred;
+  if(cred)$('roleChip').textContent=(cred.roleName||'')+(sup?' · 全部权限':' · 仅查看');
+  $('delDetailBtn').hidden=!sup;
+}
 function doLogin(){
   var u=$('user').value.trim(),p=$('pass').value;
   $('err').textContent='';
   if(!u||!p){$('err').textContent='请输入账号和密码';return;}
   $('loginBtn').disabled=true;$('loginBtn').textContent='登录中…';
-  post(RPC_LIST,{p_user:u,p_pass:p,p_limit:1})
+  post(RPC_AUTH,{p_user:u,p_pass:p})
     .then(function(res){
       if(res.status===200&&res.data&&res.data.ok){
-        cred={user:u,pass:p};
+        cred={user:u,pass:p,isSuper:!!res.data.isSuper,role:res.data.role,roleName:res.data.roleName,displayName:res.data.displayName};
         sessionStorage.setItem('adminCred',JSON.stringify(cred));
-        $('sideUser').textContent=u;
-        showAdmin();loadList();
+        showView('list');applyPerm();loadList();
       }else{
         $('err').textContent=(res.data&&res.data.error)||'账号或密码错误';
       }
     })
     .catch(function(){$('err').textContent='网络异常，请稍后重试';})
     .finally(function(){$('loginBtn').disabled=false;$('loginBtn').textContent='登 录';});
+}
+
+/* ===== 视图切换 ===== */
+function showView(v){
+  CUR=v;
+  $('listView').hidden=(v!=='list');
+  $('detailView').hidden=(v!=='detail');
+  $('usersView').hidden=(v!=='users');
+  $('rolesView').hidden=(v!=='roles');
+  var navMap={list:'navActivate',detail:'navActivate',users:'navUsers',roles:'navRoles'};
+  var crumbMap={list:'激活设备列表',detail:'设备详情',users:'管理员列表',roles:'角色管理'};
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-item'),function(n){n.classList.toggle('active',n.id===(navMap[v]||''));});
+  $('crumb').textContent=crumbMap[v]||'';
+  $('delDetailBtn').hidden=!isSuper();
+}
+function refreshCurrent(){
+  if(CUR==='detail')loadDetail();
+  else if(CUR==='users')loadUsers();
+  else if(CUR==='roles')loadRoles();
+  else loadList();
 }
 
 /* ===== 列表 ===== */
@@ -403,6 +538,7 @@ function renderRows(list){
   list.forEach(function(x){
     var remain=x.remainDays||0;
     var st=remain>0?'<span class="st ok"><span class="dot"></span>有效</span>':'<span class="st warn"><span class="dot"></span>已到期</span>';
+    var del=isSuper()?'<span class="link del" data-del="'+esc(x.id)+'" data-name="'+esc(x.room)+'">删除</span>':'';
     var tr=document.createElement('tr');
     tr.innerHTML=
       '<td class="room">'+esc(x.room)+'</td>'+
@@ -411,17 +547,14 @@ function renderRows(list){
       '<td class="dim">'+fmt(x.activatedAt)+'</td>'+
       '<td>'+remain+' 天 '+st+'</td>'+
       '<td class="tap-count">'+(x.touches||0)+'</td>'+
-      '<td><span class="link" data-id="'+esc(x.id)+'">详情</span>'+
-      '<span class="link del" data-del="'+esc(x.id)+'" data-name="'+esc(x.room)+'">删除</span></td>';
+      '<td><span class="link" data-id="'+esc(x.id)+'">详情</span>'+del+'</td>';
     tb.appendChild(tr);
   });
   Array.prototype.forEach.call(tb.querySelectorAll('.link[data-id]'),function(el){
     el.addEventListener('click',function(){openDetail(el.getAttribute('data-id'));});
   });
   Array.prototype.forEach.call(tb.querySelectorAll('.link[data-del]'),function(el){
-    el.addEventListener('click',function(){
-      askDelete(el.getAttribute('data-del'), el.getAttribute('data-name'));
-    });
+    el.addEventListener('click',function(){askDelete(el.getAttribute('data-del'),el.getAttribute('data-name'),false);});
   });
 }
 function renderPager(total){
@@ -449,16 +582,8 @@ function updateArrows(){
 }
 
 /* ===== 详情 ===== */
-function openDetail(id){
-  D.id=id;D.page=1;
-  $('listView').hidden=true;$('detailView').hidden=false;
-  $('crumb').textContent='设备详情';
-  loadDetail();
-}
-function backList(){
-  $('detailView').hidden=true;$('listView').hidden=false;
-  $('crumb').textContent='激活设备列表';
-}
+function openDetail(id){D.id=id;D.page=1;showView('detail');loadDetail();}
+function backList(){showView('list');}
 function loadDetail(){
   $('devGrid').innerHTML='<div class="state" style="grid-column:1/-1"><div class="spin"></div>加载中…</div>';
   $('touchState').hidden=false;$('touchState').innerHTML='<div class="spin"></div>加载中…';
@@ -513,47 +638,219 @@ function renderTouchPager(total){
   $('touchPager').hidden=false;
 }
 
-/* ===== 删除 ===== */
-var pendingDel={id:'',name:'',fromDetail:false};
+/* ===== 删除设备(仅超管) ===== */
 function askDelete(id,name,fromDetail){
-  if(!cred)return;
-  pendingDel={id:id,name:name||id,fromDetail:!!fromDetail};
-  $('delName').textContent=pendingDel.name;
-  $('delMask').hidden=false;
+  if(!isSuper()){showBubbleToast('无删除权限');return;}
+  openConfirm({
+    title:'确认删除设备',
+    msg:'即将删除设备 <b>'+esc(name||id)+'</b>，该操作不可撤销。',
+    warn:'将同时删除该设备的全部触碰记录，删除后数据无法恢复，请确认无误。',
+    okText:'确认删除',danger:true,
+    onOk:function(){
+      var btn=$('mOk');btn.disabled=true;btn.textContent='删除中…';
+      post(RPC_DELETE,{p_user:cred.user,p_pass:cred.pass,p_id:id})
+        .then(function(res){
+          if(res.status===200&&res.data&&res.data.ok){
+            closeModal();
+            if(fromDetail)backList();
+            loadList();showBubbleToast('已删除设备：'+name);
+          }else{closeModal();showBubbleToast((res.data&&res.data.error)||'删除失败，请重试');}
+        })
+        .catch(function(){closeModal();showBubbleToast('网络异常，删除失败');})
+        .finally(function(){btn.disabled=false;btn.textContent='确认删除';});
+    }
+  });
 }
-function closeDel(){$('delMask').hidden=true;pendingDel={id:'',name:'',fromDetail:false};}
-function confirmDelete(){
-  if(!pendingDel.id||!cred)return;
-  var btn=$('delOkBtn');btn.disabled=true;btn.textContent='删除中…';
-  post(RPC_DELETE,{p_user:cred.user,p_pass:cred.pass,p_id:pendingDel.id})
+
+/* ===== 管理员管理(仅超管) ===== */
+function loadUsers(){
+  if(!isSuper())return;
+  $('userState').hidden=false;$('userState').innerHTML='<div class="spin"></div>加载中…';
+  post(RPC_USER_LIST,{p_user:cred.user,p_pass:cred.pass})
     .then(function(res){
-      if(res.status===200&&res.data&&res.data.ok){
-        var wasDetail=pendingDel.fromDetail, delName=pendingDel.name;
-        closeDel();
-        if(wasDetail){backList();loadList();}
-        else{loadList();}
-        showBubbleToast('已删除设备：'+delName);
-      }else{
-        closeDel();
-        showBubbleToast((res.data&&res.data.error)||'删除失败，请重试');
+      if(res.status!==200||!res.data||res.data.error){
+        if(res.data&&res.data.error)$('userState').innerHTML='<div class="state">'+esc(res.data.error)+'</div>';
+        else $('userState').innerHTML='<div class="state">加载失败</div>';
+        return;
       }
+      ROLES=res.data.roles||[];
+      renderUsers(res.data.list||[]);
     })
-    .catch(function(){closeDel();showBubbleToast('网络异常，删除失败');})
-    .finally(function(){btn.disabled=false;btn.textContent='确认删除';});
+    .catch(function(){$('userState').innerHTML='<div class="state">加载失败</div>';})
+    .finally(function(){$('userState').hidden=true;});
 }
-function showBubbleToast(msg){
-  var t=$('delToast');if(!t)return;
-  t.textContent=msg;t.classList.add('show');
-  window.setTimeout(function(){t.classList.remove('show');},3200);
+function renderUsers(list){
+  var tb=$('userBody');tb.innerHTML='';
+  if(!list.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:38px;color:var(--muted)">暂无管理员</td></tr>';return;}
+  var opts=ROLES.map(function(r){return {v:r.code,t:r.name};});
+  list.forEach(function(u){
+    var perm=u.isSuper?'<span class="tag super">全部权限</span>':'<span class="tag">仅查看</span>';
+    var typeTag=u.isSuper?'<span class="tag super">超管</span>':'<span class="tag">'+esc(u.roleName)+'</span>';
+    var roleSel='<select data-role="'+esc(u.username)+'" style="border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:12px;outline:none">'
+      +opts.map(function(o){return '<option value="'+esc(o.v)+'"'+(o.v===u.role?' selected':'')+'>'+esc(o.t)+'</option>';}).join('')+'</select>';
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td class="room">'+esc(u.username)+(u.username===cred.user?' <span class="dim" style="font-size:11px">(我)</span>':'')+'</td>'+
+      '<td>'+esc(u.displayName||'—')+'</td>'+
+      '<td>'+typeTag+'</td>'+
+      '<td>'+perm+'</td>'+
+      '<td class="dim">'+fmt(u.createdAt)+'</td>'+
+      '<td>'+roleSel+'<span class="link del" data-udel="'+esc(u.username)+'">删除</span></td>';
+    tb.appendChild(tr);
+  });
+  Array.prototype.forEach.call(tb.querySelectorAll('select[data-role]'),function(sel){
+    sel.addEventListener('change',function(){
+      var target=sel.getAttribute('data-role'),role=sel.value;
+      post(RPC_USER_ROLE,{p_user:cred.user,p_pass:cred.pass,p_target:target,p_role:role})
+        .then(function(res){
+          if(res.status===200&&res.data&&res.data.ok){showBubbleToast('已更新角色：'+target);loadUsers();}
+          else{showBubbleToast((res.data&&res.data.error)||'操作失败');loadUsers();}
+        })
+        .catch(function(){showBubbleToast('网络异常');loadUsers();});
+    });
+  });
+  Array.prototype.forEach.call(tb.querySelectorAll('.link[data-udel]'),function(el){
+    el.addEventListener('click',function(){
+      var t=el.getAttribute('data-udel');
+      openConfirm({
+        title:'删除管理员',
+        msg:'确定删除管理员 <b>'+esc(t)+'</b> 吗？',
+        warn:'删除后该账号将无法登录，操作不可撤销。',
+        okText:'确认删除',danger:true,
+        onOk:function(){
+          post(RPC_USER_DEL,{p_user:cred.user,p_pass:cred.pass,p_target:t})
+            .then(function(res){
+              if(res.status===200&&res.data&&res.data.ok){closeModal();showBubbleToast('已删除：'+t);loadUsers();}
+              else{closeModal();showBubbleToast((res.data&&res.data.error)||'删除失败');}
+            })
+            .catch(function(){closeModal();showBubbleToast('网络异常');});
+        }
+      });
+    });
+  });
+}
+function addUser(){
+  var opts=ROLES.map(function(r){return {v:r.code,t:r.name+(r.isSuper?'（超管）':'（仅查看）')};});
+  openForm({
+    title:'新增管理员',okText:'创建',
+    fields:[
+      {key:'u',label:'账号',type:'text',placeholder:'登录账号'},
+      {key:'p',label:'密码',type:'password',placeholder:'登录密码'},
+      {key:'d',label:'显示名称',type:'text',placeholder:'如：运营专员'},
+      {key:'r',label:'角色',type:'select',value:(opts[0]&&opts[0].v)||'viewer',options:opts}
+    ],
+    onSubmit:function(v){
+      if(!v.u.trim()||!v.p){showBubbleToast('账号和密码不能为空');return false;}
+      post(RPC_USER_ADD,{p_user:cred.user,p_pass:cred.pass,p_username:v.u.trim(),p_newpass:v.p,p_display:v.d.trim(),p_role:v.r})
+        .then(function(res){
+          if(res.status===200&&res.data&&res.data.ok){showBubbleToast('已创建：'+v.u.trim());loadUsers();}
+          else showBubbleToast((res.data&&res.data.error)||'创建失败');
+        })
+        .catch(function(){showBubbleToast('网络异常');});
+    }
+  });
+}
+
+/* ===== 角色管理(仅超管) ===== */
+function loadRoles(){
+  if(!isSuper())return;
+  $('roleState').hidden=false;$('roleState').innerHTML='<div class="spin"></div>加载中…';
+  post(RPC_ROLE_LIST,{p_user:cred.user,p_pass:cred.pass})
+    .then(function(res){
+      if(res.status!==200||!res.data||res.data.error){
+        $('roleState').innerHTML='<div class="state">'+(res.data&&res.data.error?esc(res.data.error):'加载失败')+'</div>';
+        return;
+      }
+      renderRoles(res.data.list||[]);
+    })
+    .catch(function(){$('roleState').innerHTML='<div class="state">加载失败</div>';})
+    .finally(function(){$('roleState').hidden=true;});
+}
+function renderRoles(list){
+  var tb=$('roleBody');tb.innerHTML='';
+  if(!list.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;padding:38px;color:var(--muted)">暂无角色</td></tr>';return;}
+  list.forEach(function(r){
+    var typ=r.isSuper?'<span class="tag super">超级管理员</span>':(r.builtin?'<span class="tag builtin">内置</span>':'<span class="tag custom">自定义</span>');
+    var perm=r.isSuper?'全部权限':'仅查看';
+    var rename='<span class="link" data-rname="'+esc(r.code)+'" data-rnamecn="'+esc(r.name)+'">改名</span>';
+    var del=(r.builtin||r.isSuper)?'':'<span class="link del" data-rdel="'+esc(r.code)+'" data-rdelname="'+esc(r.name)+'">删除</span>';
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td class="room">'+esc(r.code)+'</td>'+
+      '<td>'+esc(r.name)+'</td>'+
+      '<td>'+typ+'</td>'+
+      '<td>'+(r.users||0)+' 人 <span class="dim" style="font-size:11px">· '+perm+'</span></td>'+
+      '<td>'+rename+del+'</td>';
+    tb.appendChild(tr);
+  });
+  Array.prototype.forEach.call(tb.querySelectorAll('.link[data-rname]'),function(el){
+    el.addEventListener('click',function(){
+      var code=el.getAttribute('data-rname'),cur=el.getAttribute('data-rnamecn');
+      openForm({
+        title:'重命名角色',okText:'保存',
+        fields:[{key:'n',label:'角色名称',type:'text',value:cur}],
+        onSubmit:function(v){
+          if(!v.n.trim()){showBubbleToast('名称不能为空');return false;}
+          post(RPC_ROLE_EDIT,{p_user:cred.user,p_pass:cred.pass,p_code:code,p_name:v.n.trim()})
+            .then(function(res){
+              if(res.status===200&&res.data&&res.data.ok){showBubbleToast('已重命名');loadRoles();}
+              else showBubbleToast((res.data&&res.data.error)||'操作失败');
+            })
+            .catch(function(){showBubbleToast('网络异常');});
+        }
+      });
+    });
+  });
+  Array.prototype.forEach.call(tb.querySelectorAll('.link[data-rdel]'),function(el){
+    el.addEventListener('click',function(){
+      var code=el.getAttribute('data-rdel'),name=el.getAttribute('data-rdelname');
+      openConfirm({
+        title:'删除角色',
+        msg:'确定删除角色 <b>'+esc(name)+'</b> 吗？',
+        warn:'若该角色下仍有管理员，需先将其改为其他角色才能删除。',
+        okText:'确认删除',danger:true,
+        onOk:function(){
+          post(RPC_ROLE_DEL,{p_user:cred.user,p_pass:cred.pass,p_code:code})
+            .then(function(res){
+              if(res.status===200&&res.data&&res.data.ok){closeModal();showBubbleToast('已删除角色：'+name);loadRoles();}
+              else{closeModal();showBubbleToast((res.data&&res.data.error)||'删除失败');}
+            })
+            .catch(function(){closeModal();showBubbleToast('网络异常');});
+        }
+      });
+    });
+  });
+}
+function addRole(){
+  openForm({
+    title:'新增角色',okText:'创建',
+    fields:[
+      {key:'c',label:'角色标识（小写字母/数字/下划线）',type:'text',placeholder:'如 operator'},
+      {key:'n',label:'角色名称',type:'text',placeholder:'如 运营专员'}
+    ],
+    onSubmit:function(v){
+      if(!v.c.trim()||!v.n.trim()){showBubbleToast('请填写完整');return false;}
+      post(RPC_ROLE_ADD,{p_user:cred.user,p_pass:cred.pass,p_code:v.c.trim().toLowerCase(),p_name:v.n.trim()})
+        .then(function(res){
+          if(res.status===200&&res.data&&res.data.ok){showBubbleToast('已创建角色：'+v.n.trim());loadRoles();}
+          else showBubbleToast((res.data&&res.data.error)||'创建失败');
+        })
+        .catch(function(){showBubbleToast('网络异常');});
+    }
+  });
 }
 
 /* ===== 事件绑定 ===== */
 $('loginBtn').addEventListener('click',doLogin);
 $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
 $('logoutBtn').addEventListener('click',function(){
-  cred=null;sessionStorage.removeItem('adminCred');$('user').value='';$('pass').value='';$('err').textContent='';showLogin();
+  cred=null;sessionStorage.removeItem('adminCred');ROLES=[];
+  $('user').value='';$('pass').value='';$('err').textContent='';applyPerm();showLogin();
 });
-$('refreshBtn').addEventListener('click',function(){if(!cred)return;if(!$('detailView').hidden)loadDetail();else loadList();});
+$('refreshBtn').addEventListener('click',function(){if(cred)refreshCurrent();});
+$('navActivate').addEventListener('click',function(){showView('list');loadList();});
+$('navUsers').addEventListener('click',function(){if(!isSuper())return;showView('users');loadUsers();});
+$('navRoles').addEventListener('click',function(){if(!isSuper())return;showView('roles');loadRoles();});
 $('backBtn').addEventListener('click',backList);
 $('searchBtn').addEventListener('click',function(){
   S.search=$('fSearch').value.trim();S.cat=$('fCat').value;S.dateField=$('fDateField').value;
@@ -572,17 +869,32 @@ Array.prototype.forEach.call(document.querySelectorAll('th.sortable'),function(t
 });
 $('pageSize').addEventListener('change',function(){S.size=parseInt(this.value,10)||20;S.page=1;loadList();});
 $('touchPageSize').addEventListener('change',function(){D.size=parseInt(this.value,10)||20;D.page=1;loadDetail();});
-$('delCancelBtn').addEventListener('click',closeDel);
-$('delOkBtn').addEventListener('click',confirmDelete);
-$('delMask').addEventListener('click',function(e){if(e.target===this)closeDel();});
 $('delDetailBtn').addEventListener('click',function(){
   if(!D.id)return;
   var name=$('devGrid').querySelector('.dev-item .v');
-  askDelete(D.id, name?name.textContent:D.id, true);
+  askDelete(D.id,name?name.textContent:D.id,true);
 });
+$('addUserBtn').addEventListener('click',function(){if(isSuper())addUser();});
+$('addRoleBtn').addEventListener('click',function(){if(isSuper())addRole();});
+$('mCancel').addEventListener('click',closeModal);
+$('mMask').addEventListener('click',function(e){if(e.target===this)closeModal();});
+$('mOk').addEventListener('click',function(){if(modalCb)modalCb();});
 
 updateArrows();
-if(cred){$('sideUser').textContent=cred.user;showAdmin();loadList();}else{showLogin();}
+// 恢复会话：重新向服务端校验身份与权限，避免本地篡改或角色已变更
+if(cred){
+  post(RPC_AUTH,{p_user:cred.user,p_pass:cred.pass})
+    .then(function(res){
+      if(res.status===200&&res.data&&res.data.ok){
+        cred={user:cred.user,pass:cred.pass,isSuper:!!res.data.isSuper,role:res.data.role,roleName:res.data.roleName,displayName:res.data.displayName};
+        sessionStorage.setItem('adminCred',JSON.stringify(cred));
+        showView('list');applyPerm();loadList();
+      }else{
+        cred=null;sessionStorage.removeItem('adminCred');applyPerm();showLogin();
+      }
+    })
+    .catch(function(){showLogin();});
+}else{applyPerm();showLogin();}
 </script>
 </body>
 </html>
